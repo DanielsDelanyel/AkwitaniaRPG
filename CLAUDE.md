@@ -61,6 +61,7 @@ Szybka mapa tego, co już jest w grze. Ścieżki względem `Assets/`.
 - **Przedmioty, ekwipunek, handel:** `ItemData`, `ItemDatabase`, `ItemFactory`, `ItemPickup`, `RarityUtils`, `InventoryUI`, `InventorySlot`, `InventoryTooltip`, `ContextMenuUI`, `SplitAmountUI`, `ShopManager`, `ShopItemSlot`, `TradeCenterSlot`, `TreasureChest`, `ChestRayEffect`, `LootArcMotion`
 - **Zadania:** `Quest`, `QuestDatabase`, `QuestManager`, `QuestProgress`, `QuestLogUI`, `QuestLogEntry`
 - **Umiejętności:** `SkillData`, `SkillDatabase`, `SkillTreeUI`, `SkillNodeUI`, `SkillTreeArrow`, `PanZoomContent`, `PanZoomInputArea`, `SkillBarUI`, `SkillBarSlot`, `SkillHUD`, `SkillHUDSlot`
+- **Kamera i mapa:** `CameraZoom` (przybliżanie =/-, na wirtualnej kamerze Cinemachine), `MapUI` (mapa pod M, widok lokacji/świata pod Tab, sama buduje UI), `MapRegionInfo` (opis lokacji dla mapy, opcjonalna własna grafika), `MinimapUI` (okrągła minimapa w prawym górnym rogu, ramka-obrazek np. kompas w polu Frame Sprite)
 - **Świat, lokacje, zapis:** `LocationManager`, `RegionBorder`, `LocationEntrance`, `LocationSpawnPoint`, `RespawnPoint`, `ScreenFader`, `WorldState`, `UniqueId`, `SaveManager`, `SaveData`, `ElevationZone`, `TunnelOverlay`, `FadeWhenPlayerBehind`
 - **Menu i ustawienia:** `MainMenuUI`, `PauseMenuUI`, `DeathScreenUI`, `OptionsMenu`, `OptionsTabsUI`, `GameSettings`, `KeyRebindButton`, `KeyRebindPopup`, `StatsUI`, `FeedbackPanel`, `UIEscapeHandler`, `UILock`
 - **Dźwięk:** `SoundManager`, `MusicPlayer`
@@ -72,7 +73,7 @@ Szybka mapa tego, co już jest w grze. Ścieżki względem `Assets/`.
 - **Statusy:** Poison, Burn, Bleed, Slow, Stun.
 - **Typy przedmiotów:** General, Consumable, Ring, Necklace, Weapon1h, Weapon2h, Bow, Second_Hand, Helmet, Armor, Legs, Boots, Ammo, Gift, Wand1h, Wand2h. **Rzadkość:** Common, Rare, Epic, Legendary (losowane statystyki).
 - **Cele zadań:** TalkToNpc, KillCreature, KillNamed, CollectItem, DeliverItem, ReachLocation, OpenChest, Custom. **Kategorie:** główne, poboczne, zlecenia.
-- **Klawisze domyślne:** Spacja dash, E interakcja, I ekwipunek, V statystyki, L dziennik, G drzewko, H pasek umiejętności, 1–8 hotbar.
+- **Klawisze domyślne:** Spacja dash, E interakcja, I ekwipunek, V statystyki, L dziennik, G drzewko, H pasek umiejętności, 1–8 hotbar, = / - przybliżenie, M mapa, Tab przełączanie widoku mapy.
 
 ### Treść
 - **Przedmioty (`Items/`, 21):** mikstury leczenia (mała, zwykła, duża, wielka), piwo, truskawka, ciastko, truskawka-prezent; pierścienie (z rubinem, z szafirami); Fine Coat, Fine Hood, Simple Hood, Poor Duckin foottrooper's padded armor, Wizard's hat, Worn Wizard's hat; tarcze Viking's shield i Viking's chief shield; Ifrit's heart, Life essence, Scroll of death.
@@ -124,12 +125,14 @@ Handel i sklepy, bonusy klas, dash, skrzynie z łupem po łuku, lokacje (additiv
 - **Brama działa (2026-10-30):** słupki `Gate` na warstwie MuryDol; trigger `Tunel_obrys` powiększony na cały wycięty fragment muru (ściana + chodnik + tylne blanki), bo przy 1 kaflu gracz przy przedniej krawędzi „spadał” do tunelu.
 - **Mosty (plan):** pomost z kafli na osobnej Tilemapie nad `Water`; woda blokuje przez niewidoczną Tilemapę kolizji, w której pod mostem kafli nie ma; barierki jako cienkie Box Collidery. Prefab tylko dla mostów z logiką (zwodzony, zniszczalny) albo gdy pod mostem da się przejść (wtedy system z murów).
 - **Podział świata na regiony (2026-11-03):** nowe sceny `Main_Village`, `Forest`, `Castle_and_area` (puste). Nowy skrypt `RegionBorder` (trigger na krawędzi regionu, przejście bez klawisza E, blokada w walce). Spawny przez istniejące `LocationSpawnPoint` (kilka ID na scenę). `World.unity` urosła do ~80 MB.
-- Zadania i milestone'y są w GitHub Issues repo `AkwitaniaRPG` (#1–#53, M1–M8). Lista grafik w dokumencie „Grafiki do Akwitanii”.
+- Zadania i milestone'y są w GitHub Issues repo `AkwitaniaRPG` (#1–#53 i #57, M1–M8). Od 2026-11-22 kolejność pracy: numer w tytule („01 · …”) + etykiety `priorytet: 1 – teraz` (porządki i świat), `2 – wycinek` (mechaniki i treść prologu i aktu 1), `3 – przy okazji` (drobne poprawki), `4 – później` (zamek, akt 2–3, oprawa, wydanie). W opisie każdego zadania „Najpierw: #…”. Przebudowa dialogów to #57 (kolejność 09). Lista grafik w dokumencie „Grafiki do Akwitanii”.
+- **Zoom i mapa (2026-11-23):** `CameraZoom`, `MapUI`, `MapRegionInfo`; nowe akcje `ZoomIn`, `ZoomOut`, `ToggleMap`, `MapSwitchView` w `GameSettings`; Escape zamyka mapę (`UIEscapeHandler`). Mapa lokacji robiona na żywo osobną kamerą (bez warstw UI/Player/PlayerGora/NPC/Enemy) albo z własnej grafiki; PNG podkładu przez menu kontekstowe MapUI w Play Mode (zapis do `Assets/Maps`).
 - Plan mapy świata: Azgaar (planowanie), potem Wonderdraft/Inkarnate (grafika), potem Krita (postarzenie w stylu mapy Królestw Północy).
 
 ---
 
 ## Otwarte sprawy
+- [ ] **NASTĘPNE (ustalone 2026-11-13): przebudowa dialogów, etap 1** – kwestia gracza w oknie (portret + imię Wojciecha, klik „dalej”), pole pełnej kwestii gracza, opcje „bez wypowiedzi”, ręczny auto-wybór w węźle (nie liczyć opcji!), puste pole na głos. Nowe pola opcjonalne, stare 17 węzłów działa bez zmian. Klawisz „dalej”: nie Spacja (dash) ani E. Etap 2 (później, z `CutscenePlayer`): lista kwestii z wieloma mówiącymi (scena z baronem: baron, Bogdan, Wojciech).
 - [ ] Sprawdzić w Unity, czy `FadeWhenPlayerBehind` jest dodany do prefabu drzewa i działa.
 - [ ] MainMenu → `MainMenuUI` → **Options Back Button** jest puste. Podpiąć `BackOptionsButton`.
 - [ ] Usunąć zbędne `Global Volume`: 2 w prefabie opcji (pod `FullScreenText (TMP)` i `FullScreenToggle`) i 1 w Bootstrap pod Canvasem.
@@ -154,5 +157,8 @@ Pełny scenariusz jest w Notion: **Akwitania → Lore** (wersja 3, 2026-11-03), 
 - Bohater **Wojciech** z wioski. Prolog: trening milicji u **Bogdana** (sołtys, instruktor), Rozelia (sympatia), atak rabusiów, Bogdan zatruty.
 - Akt 1: antidotum od druidki **Lassi** za obietnicę powrotu, kruk śledzi gracza; wyręb drwali (**Boromir**): atak / układ (boss **Khaz'ka**, czyli Aztekowiec) / oba. Rabusie przechodzą na służbę barona.
 - Akt 2: wieś (ciasteczka dla Rozelii, stolarz Tomasz i obóz bandytów), prośba Lassi, zwiadowcy **Wastera**, przyjazd barona z kordonem, Wojciech jedzie do zamku.
-- Akt 3 (zamek) do napisania.
+- Akt 3 (zarys, 2026-11-13): baron potrzebuje pieniędzy i wysyła Wojciecha do jaskini pod zamkiem (70% dla barona). Atak na barona = porażka i powrót do początku rozmowy. Dziedziniec: kowal (zadanie z częścią do artefaktu, nagroda miecz + lepszy sklep), stajenny (przepisy na Paladyna i Skrytobójcę). Jaskinia: golem, potem lochy z falami (wariant 2), na końcu czarodziej: zabić (= strona barona, bez ucieczki) albo dogadać się i oddać artefakt wybranej stronie. Nocna ucieczka: kawaleria Siemki; Boromir (jeśli żyje) pomaga albo łączy siły z Siemką przeciw baronowi. Tajemniczy nieznajomy = Bogdan (wyjaśni się w epilogu). Kruk śledzi gracza dalej.
+- Stajenny: były słynny skrytobójca, ścigany listem gończym; po nieudanym zamachu (dwie strzały) pokutuje przy koniach. Przeszłość wychodzi na jaw tylko po stronie barona.
+- Epilog: przygotowania i rozmowy w obu obozach, potem bitwa w sekcjach: fale przeciwników + ratowanie sojuszników z potrzasku jako kolejne cele (np. mury, potem dziedziniec). Od epilogu scenariusze pisane osobno dla każdej strony. „Artefakt” to nazwa robocza (osobne przedmioty).
+- Po ukończeniu gry: tryb **„Wyniszczenie”** (nieskończone lochy z coraz silniejszymi przeciwnikami i bossami).
 - Szacowany czas: prolog 15–20 min, akt 1 25–40 min, akt 2 30–45 min.

@@ -1,0 +1,3 @@
+Tu wrzucaj nowe grafiki z kategorii: 04_Tilesety
+Skala: 32 px = 1 kafelek (rozmiary obiektow w grze: Grafiki_Akwitania/rozmiary_w_grze.csv).
+Ten plik mozna usunac.

@@ -53,6 +53,14 @@ public class UIEscapeHandler : MonoBehaviour
             return;
         }
 
+        // 0.5. Mapa (klawisz M)
+        if (MapUI.instance != null && MapUI.instance.IsOpen)
+        {
+            MapUI.instance.Close();
+            Log("mapa");
+            return;
+        }
+
         // 1. Menu kontekstowe (prawy przycisk na przedmiocie)
         if (ContextMenuUI.instance != null && ContextMenuUI.instance.IsOpen)
         {

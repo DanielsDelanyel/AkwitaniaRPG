@@ -1773,7 +1773,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8fb3fe81668d07349b3912ae75776c4f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerStats
-  playerName: Bezi
+  playerName: Wojciech
   defaultCritChance: 10
   defaultCritDamage: 2
   defaultPersuasion: 0.1
@@ -9300,6 +9300,7 @@ GameObject:
   - component: {fileID: 519420029}
   - component: {fileID: 519420030}
   - component: {fileID: 519420033}
+  - component: {fileID: 519420034}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -9459,6 +9460,23 @@ MonoBehaviour:
   m_CameraActivatedEvent:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &519420034
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 519420028}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b76dfd05b9afb64e86af51d8baa5251, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CameraZoom
+  minSize: 2.5
+  maxSize: 7
+  step: 0.5
+  smoothSpeed: 8
+  rememberZoom: 1
 --- !u!1 &523850387
 GameObject:
   m_ObjectHideFlags: 0
@@ -13016,8 +13034,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ad4991663878bfc499e9217d7ada1f20, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LocationManager
-  startingLocation: World
-  startingSpawnId: Start
+  startingLocation: Main_Village
+  startingSpawnId: Home
   fader: {fileID: 1785475712}
   fadeOutTime: 0.35
   fadeInTime: 0.35
@@ -27183,6 +27201,65 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1542410370}
   m_CullTransparentMesh: 1
+--- !u!1 &1543891123
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1543891125}
+  - component: {fileID: 1543891124}
+  m_Layer: 0
+  m_Name: MiniMapUI
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1543891124
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1543891123}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3bcf38e658cdb934f9ab0e0f3d7467f5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MinimapUI
+  diameter: 220
+  cornerOffset: {x: 24, y: 24}
+  viewRadius: 12
+  textureSize: 256
+  mapLayers:
+    serializedVersion: 2
+    m_Bits: 1943
+  backgroundColor: {r: 0.08, g: 0.1, b: 0.09, a: 1}
+  playerIcon: {fileID: 0}
+  playerIconColor: {r: 0.06674972, g: 0.46374607, b: 0.9433962, a: 0.5882353}
+  playerIconSize: 16
+  frameSprite: {fileID: 0}
+  frameColor: {r: 1, g: 1, b: 1, a: 1}
+  frameScale: 1.2
+  hideWhenMapOpen: 1
+--- !u!4 &1543891125
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1543891123}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1232, y: 592, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1545410064 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 3643914149715757941, guid: 4d3befa291fd34c4ab61ca7f1179d16f, type: 3}
@@ -33829,6 +33906,65 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1927749182}
   m_CullTransparentMesh: 1
+--- !u!1 &1936190425
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1936190427}
+  - component: {fileID: 1936190426}
+  m_Layer: 0
+  m_Name: MapUI
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1936190426
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1936190425}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c5921a841eb1d54f89c1f6030f1733f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MapUI
+  playerIcon: {fileID: 0}
+  playerIconColor: {r: 0, g: 0.41164446, b: 1, a: 0.5882353}
+  playerIconSize: 28
+  worldMapSprite: {fileID: 0}
+  worldRegions: []
+  regionMarkerIcon: {fileID: 0}
+  regionMarkerColor: {r: 1, g: 0.85, b: 0.3, a: 1}
+  mapLayers:
+    serializedVersion: 2
+    m_Bits: 1559
+  maxTextureSize: 2048
+  backgroundColor: {r: 0.08, g: 0.1, b: 0.09, a: 1}
+  defaultPadding: 2
+  screenFraction: 0.85
+  font: {fileID: 0}
+--- !u!4 &1936190427
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1936190425}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1936616040
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -38995,3 +39131,5 @@ SceneRoots:
   - {fileID: 34811787}
   - {fileID: 778538659}
   - {fileID: 90226707}
+  - {fileID: 1936190427}
+  - {fileID: 1543891125}

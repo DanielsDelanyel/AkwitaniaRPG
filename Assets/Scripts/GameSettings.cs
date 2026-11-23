@@ -109,6 +109,10 @@ public static class GameSettings
         { "Hotbar6", KeyCode.Alpha6 },
         { "Hotbar7", KeyCode.Alpha7 },
         { "Hotbar8", KeyCode.Alpha8 },
+        { "ZoomIn", KeyCode.Equals },
+        { "ZoomOut", KeyCode.Minus },
+        { "ToggleMap", KeyCode.M },
+        { "MapSwitchView", KeyCode.Tab },
     };
 
     private const string KEY_BIND_PREFIX = "keybind_";
