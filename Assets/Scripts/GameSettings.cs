@@ -39,13 +39,21 @@ public static class GameSettings
     public static bool VSync
     {
         get { return PlayerPrefs.GetInt(KEY_VSYNC, 1) == 1; }
-        set { PlayerPrefs.SetInt(KEY_VSYNC, value ? 1 : 0); ApplyScreen(); }
+        set { PlayerPrefs.SetInt(KEY_VSYNC, value ? 1 : 0); ApplyVSync(); }
     }
 
+    // Przy starcie gry NIE ustawiamy trybu pelnoekranowego. Unity samo pamieta ostatni
+    // tryb okna, a parametry z linii polecen (np. -screen-fullscreen 0) maja pierwszenstwo.
+    // Wczesniej Screen.fullScreen = true nadpisywalo te parametry i okno zawsze bylo pelnym ekranem.
     public static void ApplyAll()
     {
         ApplyAudio();
-        ApplyScreen();
+        ApplyVSync();
+
+        // Zapisana opcja ma odpowiadac temu, jak gra naprawde wystartowala
+        // (w edytorze pomijamy, bo tam Screen.fullScreen zawsze jest false)
+        if (!Application.isEditor)
+            PlayerPrefs.SetInt(KEY_FULLSCREEN, Screen.fullScreen ? 1 : 0);
     }
 
     public static void ApplyAudio()
@@ -60,9 +68,15 @@ public static class GameSettings
         if (MusicPlayer.instance != null) MusicPlayer.instance.RefreshVolume();
     }
 
+    // Wywolywane tylko, gdy gracz zmieni opcje ekranu (albo zresetuje ustawienia)
     public static void ApplyScreen()
     {
         Screen.fullScreen = Fullscreen;
+        ApplyVSync();
+    }
+
+    public static void ApplyVSync()
+    {
         QualitySettings.vSyncCount = VSync ? 1 : 0;
     }
 
@@ -79,7 +93,8 @@ public static class GameSettings
         PlayerPrefs.DeleteKey(KEY_FULLSCREEN);
         PlayerPrefs.DeleteKey(KEY_VSYNC);
         ResetKeyBindings();
-        ApplyAll();
+        ApplyAudio();
+        ApplyScreen();
     }
 
     // ===============================================================

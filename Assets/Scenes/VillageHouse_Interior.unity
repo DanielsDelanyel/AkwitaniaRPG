@@ -251,7 +251,7 @@ Transform:
   m_GameObject: {fileID: 161937393}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -28.210001, y: -22.75, z: 0}
+  m_LocalPosition: {x: -221.04001, y: -100.630005, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -389,7 +389,7 @@ Transform:
   m_GameObject: {fileID: 237189269}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -26.77544, y: -21.427, z: 0}
+  m_LocalPosition: {x: -219.60544, y: -99.30701, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -4034,6 +4034,8 @@ MonoBehaviour:
   requiredKey: {fileID: 0}
   consumeKey: 0
   lockedMessage: Drzwi sa zamkniete.
+  blockDuringCombat: 1
+  combatBlockedMessage: Nie mozesz teraz tam wejsc - najpierw zgub albo pokonaj przeciwnika!
 --- !u!212 &701865045
 SpriteRenderer:
   serializedVersion: 2
@@ -4102,7 +4104,7 @@ Transform:
   m_GameObject: {fileID: 701865043}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -26.889, y: -26.921, z: 0}
+  m_LocalPosition: {x: -219.719, y: -104.801, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -4240,7 +4242,7 @@ Transform:
   m_GameObject: {fileID: 1001947228}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -23.507, y: -23.864, z: 0}
+  m_LocalPosition: {x: -216.337, y: -101.744, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -4923,7 +4925,7 @@ Transform:
   m_GameObject: {fileID: 1536333601}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -26.87, y: -26.92, z: 0}
+  m_LocalPosition: {x: -219.7, y: -104.8, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -5074,7 +5076,7 @@ Transform:
   m_GameObject: {fileID: 1829799875}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -29.600002, y: -24.36, z: 0}
+  m_LocalPosition: {x: -222.43001, y: -102.240005, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -5212,7 +5214,7 @@ Transform:
   m_GameObject: {fileID: 1902568301}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -23.504002, y: -21.45, z: 0}
+  m_LocalPosition: {x: -216.334, y: -99.33, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -5256,7 +5258,7 @@ Transform:
   m_GameObject: {fileID: 2002750024}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -30.920002, y: -26.5, z: 0}
+  m_LocalPosition: {x: -223.75, y: -104.380005, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -5350,7 +5352,7 @@ Transform:
   m_GameObject: {fileID: 2118402323}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -30.068, y: -21.362, z: 0}
+  m_LocalPosition: {x: -222.89801, y: -99.242004, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

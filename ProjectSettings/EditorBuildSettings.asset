@@ -21,7 +21,7 @@ EditorBuildSettings:
     path: Assets/Scenes/VillageHouse_Interior.unity
     guid: 2b4131711ddf4a84ba3d313c3331975c
   - enabled: 1
-    path: Assets/SampleCave.unity
+    path: Assets/Scenes/SampleCave.unity
     guid: c5f751787bf356c43ac37e19a1373da7
   - enabled: 1
     path: Assets/Scenes/Main_Village.unity

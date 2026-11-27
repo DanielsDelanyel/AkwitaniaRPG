@@ -3,7 +3,7 @@
 Ten plik prowadzi Claude. Zbiera, co już zrobiliśmy, jak zbudowany jest projekt i co zostało do zrobienia.
 **Claude aktualizuje go po każdej sesji pracy nad grą.** Opis gry dla innych ludzi jest w `README.md`.
 
-Ostatnia aktualizacja: **2026-11-03** (spis zawartości projektu, fabuła)
+Ostatnia aktualizacja: **2026-11-23** (ciemny obraz w buildzie przy innej rozdzielczości)
 
 ---
 
@@ -127,6 +127,7 @@ Handel i sklepy, bonusy klas, dash, skrzynie z łupem po łuku, lokacje (additiv
 - **Podział świata na regiony (2026-11-03):** nowe sceny `Main_Village`, `Forest`, `Castle_and_area` (puste). Nowy skrypt `RegionBorder` (trigger na krawędzi regionu, przejście bez klawisza E, blokada w walce). Spawny przez istniejące `LocationSpawnPoint` (kilka ID na scenę). `World.unity` urosła do ~80 MB.
 - Zadania i milestone'y są w GitHub Issues repo `AkwitaniaRPG` (#1–#53 i #57, M1–M8). Od 2026-11-22 kolejność pracy: numer w tytule („01 · …”) + etykiety `priorytet: 1 – teraz` (porządki i świat), `2 – wycinek` (mechaniki i treść prologu i aktu 1), `3 – przy okazji` (drobne poprawki), `4 – później` (zamek, akt 2–3, oprawa, wydanie). W opisie każdego zadania „Najpierw: #…”. Przebudowa dialogów to #57 (kolejność 09). Lista grafik w dokumencie „Grafiki do Akwitanii”.
 - **Zoom i mapa (2026-11-23):** `CameraZoom`, `MapUI`, `MapRegionInfo`; nowe akcje `ZoomIn`, `ZoomOut`, `ToggleMap`, `MapSwitchView` w `GameSettings`; Escape zamyka mapę (`UIEscapeHandler`). Mapa lokacji robiona na żywo osobną kamerą (bez warstw UI/Player/PlayerGora/NPC/Enemy) albo z własnej grafiki; PNG podkładu przez menu kontekstowe MapUI w Play Mode (zapis do `Assets/Maps`).
+- **Ciemny obraz przy rozdzielczości innej niż natywna (2026-11-23):** build uruchomiony w pełnym ekranie z portretową rozdzielczością (1080×1920 na monitorze 1920×1080) renderuje kwadrat 1080×1080 z dodatkowo nałożoną gammą (kolory = oryginał^2.2). To nie post-processing (kamera MainMenu ma go wyłączonego, `Fader` nieaktywny). Projekt: Linear, DX12 (Auto Graphics API), Unity 6000.3.5f2. Układ pod telefon testować w **Device Simulator** albo w oknie (`-screen-fullscreen 0`). Test teorii: wyłączyć Auto Graphics API for Windows i dać Direct3D11 na górę. MainMenu nie jest gotowe na pion: przyciski kotwiczone w lewym dolnym rogu, `Background` i `LogoGroup` rozciągnięte (0–1), więc ściskane.
 - Plan mapy świata: Azgaar (planowanie), potem Wonderdraft/Inkarnate (grafika), potem Krita (postarzenie w stylu mapy Królestw Północy).
 
 ---
