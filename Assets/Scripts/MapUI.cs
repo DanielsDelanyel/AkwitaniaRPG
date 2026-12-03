@@ -87,7 +87,7 @@ public class MapUI : MonoBehaviour
     {
         instance = this;
         canvas = GetComponentInParent<Canvas>();
-        if (canvas == null) canvas = FindAnyObjectByType<Canvas>();
+        if (canvas == null) canvas = FindOwnCanvas();
 
         if (font == null)
         {
@@ -470,5 +470,19 @@ public class MapUI : MonoBehaviour
         if (LocationManager.instance != null && !string.IsNullOrEmpty(LocationManager.instance.CurrentLocation))
             return LocationManager.instance.CurrentLocation;
         return SceneManager.GetActiveScene().name;
+    }
+
+    // Canvas z TEJ SAMEJ sceny (Bootstrap). FindAnyObjectByType potrafil zlapac
+    // Canvas menu glownego, ktory znika po wejsciu do gry - razem z mapa.
+    private Canvas FindOwnCanvas()
+    {
+        Canvas fallback = null;
+        foreach (Canvas c in FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            if (c == null || !c.isRootCanvas) continue;
+            if (c.gameObject.scene == gameObject.scene || c.gameObject.scene.name == "DontDestroyOnLoad") return c;
+            if (fallback == null) fallback = c;
+        }
+        return fallback;
     }
 }

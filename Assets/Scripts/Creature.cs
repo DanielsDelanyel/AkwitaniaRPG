@@ -67,6 +67,19 @@ public class Creature : MonoBehaviour, IDamageable
     [Tooltip("Opoznienie zniszczenia obiektu (sekundy).")]
     public float destroyDelay = 0f;
 
+    [Tooltip("Zaznacz dla stworzen postawionych w scenie RECZNIE (ent, drwale, bossowie). " +
+             "Po zabiciu nie pojawia sie juz po ponownym wejsciu do lokacji ani po wczytaniu gry. " +
+             "Wymaga komponentu UniqueId. NIE zaznaczaj dla stworzen ze SpawnZone.")]
+    public bool rememberDeath = false;
+
+    private UniqueId uniqueId;
+
+    // Klucz znacznika w WorldState, np. "dead_3f2a9c..."
+    private string DeathFlag
+    {
+        get { return uniqueId != null ? "dead_" + uniqueId.Id : null; }
+    }
+
     // Czy juz nie zyje? Chroni przed podwojnym zabiciem i podwojnym lupem.
     public bool IsDead { get; private set; }
 
@@ -81,6 +94,28 @@ public class Creature : MonoBehaviour, IDamageable
     // kolejne ciosy w juz wsciekle stworzenie tego nie wywoluja.
     // Podpina sie tu np. NPCInteraction (kara do sympatii dla Enta).
     public System.Action<Creature> onProvoked;
+
+    // Awake, a nie Start: martwe stworzenie znika, zanim AI, dialog czy pasek
+    // zycia zdaza sie uruchomic (wylaczony obiekt nie wywola juz ich Start).
+    void Awake()
+    {
+        if (!rememberDeath) return;
+
+        uniqueId = GetComponent<UniqueId>();
+        if (uniqueId == null)
+        {
+            Debug.LogWarning($"'{name}' ma zaznaczone Remember Death, ale nie ma komponentu UniqueId - " +
+                             "smierc nie zostanie zapamietana. Dodaj UniqueId.");
+            return;
+        }
+
+        if (WorldState.HasFlag(DeathFlag))
+        {
+            IsDead = true;
+            gameObject.SetActive(false);
+            Destroy(gameObject);
+        }
+    }
 
     void Start()
     {
@@ -128,6 +163,9 @@ public class Creature : MonoBehaviour, IDamageable
     {
         if (IsDead) return;
         IsDead = true;
+
+        // Zapamietaj smierc w stanie swiata (trafia do zapisu gry)
+        if (rememberDeath && DeathFlag != null) WorldState.SetFlag(DeathFlag);
 
         Debug.Log($"{creatureName} umiera. Gracz zyskuje {expReward} EXP i {moneyReward} monet.");
 

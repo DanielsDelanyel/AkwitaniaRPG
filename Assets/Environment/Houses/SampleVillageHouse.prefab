@@ -80,8 +80,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: -17269987
-  m_SortingLayer: 4
+  m_SortingLayerID: -1079774721
+  m_SortingLayer: 3
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 7846822367210436989, guid: dfaeac8129b07ce43a3fbfe8d8bcb892, type: 3}
@@ -121,6 +121,8 @@ MonoBehaviour:
   requiredKey: {fileID: 0}
   consumeKey: 0
   lockedMessage: Drzwi sa zamkniete.
+  blockDuringCombat: 1
+  combatBlockedMessage: Nie mozesz teraz tam wejsc - najpierw zgub albo pokonaj przeciwnika!
 --- !u!61 &575265947423668605
 BoxCollider2D:
   m_ObjectHideFlags: 0

@@ -57,7 +57,7 @@ public class MinimapUI : MonoBehaviour
     {
         instance = this;
         canvas = GetComponentInParent<Canvas>();
-        if (canvas == null) canvas = FindAnyObjectByType<Canvas>();
+        if (canvas == null) canvas = FindOwnCanvas();
 
         BuildCamera();
         BuildUI();
@@ -79,6 +79,7 @@ public class MinimapUI : MonoBehaviour
         bool visible = PlayerStats.instance != null
                        && !(hideWhenMapOpen && MapUI.instance != null && MapUI.instance.IsOpen);
 
+        if (root == null) return;   // Canvas zniknal razem ze scena - nic nie rysujemy
         if (root.activeSelf != visible) root.SetActive(visible);
         miniCamera.enabled = visible;
         if (!visible) return;
@@ -221,5 +222,19 @@ public class MinimapUI : MonoBehaviour
             }
         tex.Apply();
         return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
+    }
+
+    // Canvas z TEJ SAMEJ sceny (Bootstrap). FindAnyObjectByType potrafil zlapac
+    // Canvas menu glownego, ktory znika po wejsciu do gry - razem z mapa.
+    private Canvas FindOwnCanvas()
+    {
+        Canvas fallback = null;
+        foreach (Canvas c in FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            if (c == null || !c.isRootCanvas) continue;
+            if (c.gameObject.scene == gameObject.scene || c.gameObject.scene.name == "DontDestroyOnLoad") return c;
+            if (fallback == null) fallback = c;
+        }
+        return fallback;
     }
 }

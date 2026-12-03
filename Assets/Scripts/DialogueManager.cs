@@ -27,6 +27,21 @@ public class DialogueManager : MonoBehaviour
     public GameObject[] optionButtons;
     public TextMeshProUGUI[] optionTexts;
 
+    [Header("Przewijanie opcji")]
+    [Tooltip("Gdy opcje nie mieszcza sie w OptionsArea, mozna je przewijac kolkiem myszy " +
+             "albo przeciagajac. Przewijanie buduje sie samo przy starcie gry - nie trzeba " +
+             "niczego zmieniac w scenie.")]
+    public bool scrollableOptions = true;
+    [Tooltip("Ile pikseli na jeden 'zabek' kolka myszy.")]
+    public float scrollSensitivity = 40f;
+    [Tooltip("Pasek przewijania po prawej stronie (widoczny tylko, gdy jest co przewijac).")]
+    public bool showScrollbar = true;
+    public float scrollbarWidth = 8f;
+    public Color scrollbarColor = new Color(0.85f, 0.75f, 0.5f, 0.8f);
+    public Color scrollbarTrackColor = new Color(0f, 0f, 0f, 0.25f);
+
+    private ScrollRect optionsScroll;
+
     [Header("Przyciski Akcji")]
     public GameObject tradeButton;
     public GameObject giftButton;
@@ -37,6 +52,127 @@ public class DialogueManager : MonoBehaviour
     void Awake()
     {
         instance = this;
+
+        if (scrollableOptions) BuildOptionsScroll();
+    }
+
+    // ===============================================================
+    // PRZEWIJANIE OPCJI
+    // Owijamy OptionsArea w okno przewijania (ScrollRect) w trakcie gry:
+    //   [Viewport w miejscu starego OptionsArea, przycina to, co wystaje]
+    //       OptionsArea (rosnie w dol razem z liczba opcji)
+    //       Pasek przewijania
+    // Dzieki temu scena zostaje bez zmian, a OptionsArea dalej ustawiasz
+    // w edytorze jak dotad.
+    // ===============================================================
+    private void BuildOptionsScroll()
+    {
+        if (optionButtons == null || optionButtons.Length == 0 || optionButtons[0] == null) return;
+
+        RectTransform content = optionButtons[0].transform.parent as RectTransform;
+        if (content == null) return;
+
+        // Juz owiniete (np. drugi Awake) - nic nie rob
+        if (content.GetComponentInParent<ScrollRect>() != null) return;
+
+        RectTransform parent = content.parent as RectTransform;
+
+        // 1. Viewport: dokladnie to samo miejsce i rozmiar co OptionsArea w scenie
+        GameObject viewportGo = new GameObject("OptionsViewport",
+            typeof(RectTransform), typeof(RectMask2D), typeof(Image), typeof(ScrollRect));
+        viewportGo.layer = content.gameObject.layer;
+
+        RectTransform viewport = (RectTransform)viewportGo.transform;
+        viewport.SetParent(parent, false);
+        viewport.SetSiblingIndex(content.GetSiblingIndex());
+        viewport.anchorMin = content.anchorMin;
+        viewport.anchorMax = content.anchorMax;
+        viewport.pivot = content.pivot;
+        viewport.anchoredPosition = content.anchoredPosition;
+        viewport.sizeDelta = content.sizeDelta;
+        viewport.localScale = content.localScale;
+
+        // Przezroczyste tlo - tylko po to, zeby kolko i przeciaganie dzialaly
+        // tez nad pustym miejscem miedzy przyciskami
+        Image catcher = viewportGo.GetComponent<Image>();
+        catcher.color = new Color(0f, 0f, 0f, 0f);
+
+        // 2. OptionsArea do srodka: przyklejone do gory, wysokosc liczona z przyciskow
+        float width = content.rect.width;
+        content.SetParent(viewport, false);
+        content.anchorMin = new Vector2(0f, 1f);
+        content.anchorMax = new Vector2(0f, 1f);
+        content.pivot = new Vector2(0f, 1f);
+        content.anchoredPosition = Vector2.zero;
+        content.sizeDelta = new Vector2(width, content.sizeDelta.y);
+
+        ContentSizeFitter fitter = content.GetComponent<ContentSizeFitter>();
+        if (fitter == null) fitter = content.gameObject.AddComponent<ContentSizeFitter>();
+        fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+        fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+        // 3. Samo przewijanie
+        optionsScroll = viewportGo.GetComponent<ScrollRect>();
+        optionsScroll.content = content;
+        optionsScroll.viewport = viewport;
+        optionsScroll.horizontal = false;
+        optionsScroll.vertical = true;
+        optionsScroll.movementType = ScrollRect.MovementType.Clamped;
+        optionsScroll.inertia = true;
+        optionsScroll.decelerationRate = 0.1f;
+        optionsScroll.scrollSensitivity = scrollSensitivity;
+
+        // 4. Pasek przewijania
+        if (showScrollbar)
+        {
+            optionsScroll.verticalScrollbar = BuildScrollbar(viewport);
+            optionsScroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
+        }
+    }
+
+    private Scrollbar BuildScrollbar(RectTransform viewport)
+    {
+        GameObject barGo = new GameObject("OptionsScrollbar", typeof(RectTransform), typeof(Image), typeof(Scrollbar));
+        barGo.layer = viewport.gameObject.layer;
+
+        RectTransform bar = (RectTransform)barGo.transform;
+        bar.SetParent(viewport, false);
+        bar.anchorMin = new Vector2(1f, 0f);
+        bar.anchorMax = new Vector2(1f, 1f);
+        bar.pivot = new Vector2(1f, 0.5f);
+        bar.anchoredPosition = Vector2.zero;
+        bar.sizeDelta = new Vector2(scrollbarWidth, 0f);
+        barGo.GetComponent<Image>().color = scrollbarTrackColor;
+
+        GameObject areaGo = new GameObject("Sliding Area", typeof(RectTransform));
+        RectTransform area = (RectTransform)areaGo.transform;
+        area.SetParent(bar, false);
+        area.anchorMin = Vector2.zero;
+        area.anchorMax = Vector2.one;
+        area.offsetMin = area.offsetMax = Vector2.zero;
+
+        GameObject handleGo = new GameObject("Handle", typeof(RectTransform), typeof(Image));
+        RectTransform handle = (RectTransform)handleGo.transform;
+        handle.SetParent(area, false);
+        handle.offsetMin = handle.offsetMax = Vector2.zero;
+        Image handleImg = handleGo.GetComponent<Image>();
+        handleImg.color = scrollbarColor;
+
+        Scrollbar scrollbar = barGo.GetComponent<Scrollbar>();
+        scrollbar.handleRect = handle;
+        scrollbar.targetGraphic = handleImg;
+        scrollbar.direction = Scrollbar.Direction.BottomToTop;
+        return scrollbar;
+    }
+
+    // Po zmianie wezla wracamy na gore listy
+    private void ResetOptionsScroll()
+    {
+        if (optionsScroll == null) return;
+        Canvas.ForceUpdateCanvases();
+        LayoutRebuilder.ForceRebuildLayoutImmediate(optionsScroll.content);
+        optionsScroll.StopMovement();
+        optionsScroll.verticalNormalizedPosition = 1f;
     }
 
     // ===============================================================
@@ -88,11 +224,13 @@ public class DialogueManager : MonoBehaviour
                 optionButtons[b].SetActive(false);
             }
         }
+
+        ResetOptionsScroll();
     }
 
     // Dorabia przyciski opcji, gdy jest ich za malo. Kopia ostatniego przycisku
     // trafia do tego samego rodzica (OptionsArea), wiec Vertical Layout Group
-    // sam ustawi ja pod pozostalymi.
+    // sam ustawi ja pod pozostalymi, a przewijanie obejmie ja automatycznie.
     private void EnsureButtonCount(int needed)
     {
         if (optionButtons == null || optionButtons.Length == 0) return;
@@ -201,6 +339,9 @@ public class DialogueManager : MonoBehaviour
             currentNPC.ModifyAffinity(selectedOption.affinityChange);
             Debug.Log($"Sympatia zmienia sie o {selectedOption.affinityChange}. Wynosi teraz: {currentNPC.affinity}");
         }
+
+        // Opcje zbudowane w kodzie (np. zakupy w obozie) moga cos zrobic przy wyborze
+        if (selectedOption.onChosen != null) selectedOption.onChosen.Invoke();
 
         if (selectedOption.nextNode != null) DisplayNode(selectedOption.nextNode);
         else CloseDialogue();

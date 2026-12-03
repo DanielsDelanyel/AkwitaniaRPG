@@ -14,6 +14,11 @@ public class LocationManager : MonoBehaviour
     public string startingLocation = "World";
     public string startingSpawnId = "Start";
 
+    [Header("Start trybu Wyniszczenie")]
+    [Tooltip("Scena obozu - tu startuje gracz po kliknieciu 'Endless' w menu glownym.")]
+    public string endlessStartLocation = "Camp";
+    public string endlessStartSpawnId = "CampSpawn";
+
     [Header("Przejscie")]
     public ScreenFader fader;
     public float fadeOutTime = 0.35f;
@@ -63,7 +68,13 @@ public class LocationManager : MonoBehaviour
         string targetSpawn = startingSpawnId;
         bool loadingSave = false;
 
-        if (GameSession.IsLoadingSave && SaveManager.LoadFromDisk(GameSession.SaveSlot))
+        // Tryb Wyniszczenie zawsze zaczyna sie w obozie, bez zapisu fabularnego
+        if (GameSession.IsEndless)
+        {
+            targetLocation = endlessStartLocation;
+            targetSpawn = endlessStartSpawnId;
+        }
+        else if (GameSession.IsLoadingSave && SaveManager.LoadFromDisk(GameSession.SaveSlot))
         {
             SaveData save = SaveManager.PendingLoad;
 

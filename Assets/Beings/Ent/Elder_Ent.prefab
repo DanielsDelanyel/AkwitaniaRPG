@@ -245,6 +245,7 @@ MonoBehaviour:
     duration: 2
   destroyOnDeath: 1
   destroyDelay: 0
+  rememberDeath: 1
 --- !u!114 &4909805903671358803
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -411,6 +412,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NPCInteraction
   startingNode: {fileID: 11400000, guid: 74b3a1f2ffe09374880cbdeafeed6df8, type: 2}
+  startingNodeIfFlag: {fileID: 0}
+  startingNodeFlag: 
   dialogueBubble: {fileID: 5358786232686980845}
   bubbleSpriteRenderer: {fileID: 6063666368239197376}
   bubbleHeight: 1.4

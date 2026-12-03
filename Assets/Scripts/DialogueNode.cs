@@ -49,6 +49,10 @@ public class DialogueOption
              "(np. 'Pamietasz mnie?' dopiero po przedstawieniu sie).")]
     public string showOnlyIfFlag;
 
+    // Wolane z kodu, gdy gracz wybierze te opcje (np. zakup u handlarza w obozie).
+    // Nie zapisuje sie w pliku - ustawiaja je tylko skrypty tworzace rozmowe w trakcie gry.
+    [System.NonSerialized] public System.Action onChosen;
+
     // Czy ta opcja ma sie teraz pokazac graczowi?
     public bool IsVisible()
     {

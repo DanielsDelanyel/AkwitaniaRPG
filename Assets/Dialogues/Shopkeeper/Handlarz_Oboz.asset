@@ -1,0 +1,94 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b97a2945548041e7bb9b1fa99b21e5bf, type: 3}
+  m_Name: Handlarz_Oboz
+  m_EditorClassIdentifier: Assembly-CSharp::CampMerchantData
+  upgrades:
+  - id: twarda_skora
+    displayName: "Twarda sk\u00F3ra"
+    description: "+1 witalno\u015Bci na start biegu"
+    effect: 1
+    valuePerLevel: 1
+    item: {fileID: 0}
+    unlockFlag: ""
+    maxLevel: 5
+    baseCost: 5
+    costMultiplier: 1.8
+  - id: wrodzony_talent
+    displayName: "Wrodzony talent"
+    description: "+1 punkt statystyk na start biegu"
+    effect: 0
+    valuePerLevel: 1
+    item: {fileID: 0}
+    unlockFlag: ""
+    maxLevel: 5
+    baseCost: 8
+    costMultiplier: 1.9
+  - id: sakiewka
+    displayName: "Sakiewka na drog\u0119"
+    description: "+25 z\u0142ota na start biegu"
+    effect: 3
+    valuePerLevel: 25
+    item: {fileID: 0}
+    unlockFlag: ""
+    maxLevel: 4
+    baseCost: 4
+    costMultiplier: 1.7
+  - id: zapasowa_mikstura
+    displayName: "Zapasowa mikstura"
+    description: "+1 ma\u0142a mikstura leczenia na start biegu"
+    effect: 4
+    valuePerLevel: 1
+    item: {fileID: 11400000, guid: b5a6d1ac1ced8b349968673214d338f9, type: 2}
+    unlockFlag: ""
+    maxLevel: 3
+    baseCost: 6
+    costMultiplier: 2.0
+  - id: dash_cios
+    displayName: "Dash-cios"
+    description: "dash z kijem rani przeciwnik\u00F3w"
+    effect: 5
+    valuePerLevel: 1
+    item: {fileID: 0}
+    unlockFlag: "Umiejetnosc_DashCios"
+    maxLevel: 1
+    baseCost: 15
+    costMultiplier: 1.0
+  - id: sila_drwala
+    displayName: "Si\u0142a drwala"
+    description: "+1 si\u0142y na start biegu"
+    effect: 2
+    valuePerLevel: 1
+    item: {fileID: 0}
+    unlockFlag: ""
+    maxLevel: 5
+    baseCost: 5
+    costMultiplier: 1.8
+  greetings:
+  - "Witaj przy ogniu, w\u0119drowcze. Esencja lasu lgnie do ciebie\u2026 Mog\u0119 j\u0105 zamieni\u0107 w co\u015B trwalszego."
+  - "Znowu ty. Las ci\u0119 wyplu\u0142, a ja wci\u0105\u017C tu jestem. Interesy?"
+  - "Okruchy esencji szumi\u0105 w twojej sakwie. S\u0142ysz\u0119 je st\u0105d."
+  landLore:
+  - "Ten las nie ma ko\u0144ca, ma tylko g\u0142\u0119bi\u0119. Im dalej idziesz, tym starsze rzeczy si\u0119 budz\u0105."
+  - "M\u00F3wi\u0105, \u017Ce esencja to krew lasu. Ja m\u00F3wi\u0119, \u017Ce to waluta. Obie rzeczy s\u0105 prawd\u0105."
+  - "Za lasem s\u0105 lochy pod zamkiem barona. Ci, kt\u00F3rzy tam zeszli, p\u0142ac\u0105 mi do dzi\u015B. W snach."
+  - "Druidka i ja znamy si\u0119 d\u0142u\u017Cej, ni\u017C ona by chcia\u0142a. Ona ratuje, ja handluj\u0119. Ka\u017Cde z nas ma swoj\u0105 rol\u0119."
+  - "Prastary Ent nie jest z\u0142y. Jest tylko bardzo, bardzo zm\u0119czony lud\u017Ami."
+  - "Kruk, kt\u00F3ry kr\u0105\u017Cy nad obozem, nie nale\u017Cy do mnie. Ale lubi\u0119, jak patrzy, co kupujesz."
+  optionShop: "Poka\u017C, co masz."
+  optionLore: "Opowiedz mi o tej krainie."
+  optionBye: "Bywaj."
+  optionBack: "Wr\u00F3\u0107my do rozmowy."
+  shopIntro: "Masz {okruchy}. Co ci\u0119 interesuje?"
+  boughtText: "Dobry wyb\u00F3r. Poczujesz to w nast\u0119pnym biegu."
+  tooPoorText: "Brakuje ci {brakuje}. Wr\u00F3\u0107, gdy las ci\u0119 hojniej obdaruje."
+  maxedText: "Wi\u0119cej ju\u017C ci tego nie sprzedam."

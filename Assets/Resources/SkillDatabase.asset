@@ -15,3 +15,4 @@ MonoBehaviour:
   allSkills:
   - {fileID: 11400000, guid: 04a2028e9cf46b5439af7468e8b2cda8, type: 2}
   - {fileID: 11400000, guid: 49a724f397f191442b6b18fa9619aac2, type: 2}
+  - {fileID: 11400000, guid: 74ff222ad35c64a49b942217433f5fed, type: 2}

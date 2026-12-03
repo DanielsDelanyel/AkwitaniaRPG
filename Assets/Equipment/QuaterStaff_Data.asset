@@ -26,6 +26,7 @@ MonoBehaviour:
   weaponLength: 0.7
   weaponWidth: 0.28
   swingArc: 65
+  isStaff: 1
   weaponVisualScale: 0.8
   weaponSpriteAngle: -55
   spellPrefab: {fileID: 0}
@@ -60,5 +61,12 @@ MonoBehaviour:
     hasRolled: 0
     rolledValue: 0
   randomBonuses: []
+  onHitStatus:
+    chancePercent: 0
+    statusType: 0
+    tickDamage: 2
+    tickInterval: 0.5
+    slowMultiplier: 0.5
+    duration: 3
   pricePerDamagePercent: 0.5
   pricePerRolledPoint: 3

@@ -119,16 +119,26 @@ public class PlayerCombat : MonoBehaviour
         float raw = (dexterity + bowBonus + ammoBonus) * stats.GetTotalDamageMultiplier();
         return Mathf.Max(1, Mathf.RoundToInt(raw));
     }
+    // Obrazenia zwyklego ciosu bronia biala: (Sila + obrazenia broni) x mnoznik klasy.
+    // Publiczne, bo korzysta z tego tez Dash-cios (DashStrike.cs) - jeden wzor w jednym miejscu.
+    public int CalculateMeleeDamage(ItemData weapon)
+    {
+        if (stats == null) stats = GetComponent<PlayerStats>();
+        int totalStrength = stats.GetTotal(stats.baseSTR, stats.equipSTR);
+        int weaponBonus = weapon != null ? weapon.GetDamageBonus() : 0;
+
+        // Zliczamy sume i mnozymy przez mnoznik klasy (np. x1.2 dla Maga)
+        float rawDamage = (totalStrength + weaponBonus) * stats.GetTotalDamageMultiplier();
+
+        // Zaokraglamy do pelnych liczb (int), zeby UI ladnie wyswietlalo cyferki
+        return Mathf.RoundToInt(rawDamage);
+    }
+
     void PerformMeleeAttack(ItemData weapon, float angle)
     {
         // 1. OBLICZANIE OBRAZEN (Sila + Obrazenia Broni)
         int totalStrength = stats.GetTotal(stats.baseSTR, stats.equipSTR);
-
-        // Zliczamy sume i mnozymy przez mnoznik klasy (np. x1.2 dla Maga)
-        float rawDamage = (totalStrength + weapon.GetDamageBonus()) * stats.GetTotalDamageMultiplier();
-
-        // Zaokraglamy do pelnych liczb (int), zeby UI ladnie wyswietlalo cyferki
-        int finalDamage = Mathf.RoundToInt(rawDamage);
+        int finalDamage = CalculateMeleeDamage(weapon);
 
         // 2. MATEMATYKA PREDKOSCI (Nasz wzor!)
         int totalDexterity = stats.GetTotal(stats.baseZR, stats.equipZR);

@@ -158,6 +158,10 @@ public class ItemData : ScriptableObject
     [Tooltip("Szerokosc luku ciecia w stopniach. Noz ~50, miecz ~65, kij ~110 (zamach nad glowa).")]
     public float swingArc = 65f;
 
+    [Tooltip("Zaznacz dla KIJOW (np. QuaterStaff, Wukong's Staff). Tylko z kijem dziala " +
+             "umiejetnosc Dash-cios (patrz DashStrike.cs).")]
+    public bool isStaff = false;
+
     [Tooltip("Skala grafiki broni podczas ciecia.")]
     public float weaponVisualScale = 0.8f;
 

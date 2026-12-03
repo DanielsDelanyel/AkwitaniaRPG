@@ -13,7 +13,20 @@ public class LocationEntrance : MonoBehaviour
     public string targetSpawnId = "FrontDoor";
 
     [Header("Interakcja")]
+    [Tooltip("Promien kola, z ktorego mozna wejsc (uzywany, gdy 'Use Box Area' jest wylaczone).")]
     public float interactionRange = 2f;
+
+    [Tooltip("Zaznacz, zeby zamiast kola uzyc prostokata o wlasnej szerokosci (X) i wysokosci (Y). " +
+             "Dzieki temu wejscie dziala tylko np. przed drzwiami, a nie z dachu ani zza domu.")]
+    public bool useBoxArea = false;
+
+    [Tooltip("Szerokosc (X) i wysokosc (Y) prostokata w jednostkach swiata.")]
+    public Vector2 interactionSize = new Vector2(2f, 1.5f);
+
+    [Tooltip("Przesuniecie srodka prostokata wzgledem obiektu. Np. Y = -2 przesuwa obszar " +
+             "pod dom, przed drzwi.")]
+    public Vector2 interactionOffset = new Vector2(0f, -1f);
+
     public bool allowKeyEnter = true;
     public KeyCode enterKey = KeyCode.E;
 
@@ -63,13 +76,25 @@ public class LocationEntrance : MonoBehaviour
         if (playerTransform == null) FindPlayer();
         if (playerTransform == null) return;
 
-        float distance = Vector2.Distance(transform.position, playerTransform.position);
-        bool wasClose = isPlayerClose;
-        isPlayerClose = distance <= interactionRange;
+        isPlayerClose = IsInRange(playerTransform.position);
 
         UpdateVisuals();
 
         if (allowKeyEnter && isPlayerClose && Input.GetKeyDown(enterKey)) TryEnter();
+    }
+
+    // Czy podany punkt (pozycja gracza) jest w obszarze wejscia?
+    public bool IsInRange(Vector2 point)
+    {
+        if (useBoxArea)
+        {
+            Vector2 center = (Vector2)transform.position + interactionOffset;
+            Vector2 half = interactionSize * 0.5f;
+            return Mathf.Abs(point.x - center.x) <= half.x
+                && Mathf.Abs(point.y - center.y) <= half.y;
+        }
+
+        return Vector2.Distance(transform.position, point) <= interactionRange;
     }
 
     private void FindPlayer()
@@ -171,6 +196,14 @@ public class LocationEntrance : MonoBehaviour
     void OnDrawGizmosSelected()
     {
         Gizmos.color = isLocked ? new Color(1f, 0.4f, 0.3f) : new Color(0.4f, 0.8f, 1f);
-        Gizmos.DrawWireSphere(transform.position, interactionRange);
+        if (useBoxArea)
+        {
+            Vector3 center = transform.position + (Vector3)interactionOffset;
+            Gizmos.DrawWireCube(center, new Vector3(interactionSize.x, interactionSize.y, 0f));
+        }
+        else
+        {
+            Gizmos.DrawWireSphere(transform.position, interactionRange);
+        }
     }
 }

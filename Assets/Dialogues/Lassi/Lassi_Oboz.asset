@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46d9a68099544bc1a978edb819209d75, type: 3}
+  m_Name: Lassi_Oboz
+  m_EditorClassIdentifier: Assembly-CSharp::LassiCampTalkData
+  firstMeeting: "Wojciech... Znowu ci\u0119 las wyplu\u0142? Nie, czekaj, to pierwszy raz. Jestem Lassi, druidka. Ten las zjada \u015Bmia\u0142k\u00F3w i oddaje ich tutaj, przy moim ognisku. Siadaj, kiedy wr\u00F3cisz. A wr\u00F3cisz."
+  firstMeetingReply: "Mi\u0142o ci\u0119 pozna\u0107, Lassi."
+  recipes:
+  - profession: 10
+    displayName: "\u0141owca"
+    text: "Chcesz by\u0107 \u0141owc\u0105? Ponad po\u0142ow\u0119 wszystkiego, co w sobie nosisz, oddaj zr\u0119czno\u015Bci. Z dwudziestu punkt\u00F3w jedena\u015Bcie w zr\u0119czno\u015B\u0107, reszta jak chcesz."
+  - profession: 2
+    displayName: "Mag"
+    text: "Mag s\u0142ucha g\u0142ow\u0105, nie pi\u0119\u015Bci\u0105. Wi\u0119cej ni\u017C dwie pi\u0105te wszystkiego w inteligencj\u0119, na przyk\u0142ad dziewi\u0119\u0107 z dwudziestu. Tylko nie przesad\u017A ze zr\u0119czno\u015Bci\u0105, bo wyjdzie z ciebie \u0141owca."
+  - profession: 3
+    displayName: "Barbarzy\u0144ca"
+    text: "Barbarzy\u0144ca? Proste jak cios pa\u0142k\u0105. Prawie po\u0142owa w si\u0142\u0119, dziesi\u0119\u0107 z dwudziestu. Inteligencja i zr\u0119czno\u015B\u0107 niech nie przewa\u017Caj\u0105."
+  - profession: 4
+    displayName: "Obro\u0144ca"
+    text: "Obro\u0144ca to d\u0105b: nie ucieka, stoi. Prawie po\u0142ow\u0119 wszystkiego daj witalno\u015Bci, dziesi\u0119\u0107 z dwudziestu."
+  - profession: 5
+    displayName: "Bard"
+    text: "Bard gada tak, \u017Ce i wilk si\u0119 zamy\u015Bli. Ponad dwie pi\u0105te w charyzm\u0119, dziewi\u0119\u0107 z dwudziestu."
+  - profession: 1
+    displayName: "Skrytob\u00F3jca"
+    text: "Skrytob\u00F3jca to si\u0142a i zr\u0119czno\u015B\u0107 po r\u00F3wno. Osiem w si\u0142\u0119, siedem w zr\u0119czno\u015B\u0107, reszta po trochu. Razem ponad dwie trzecie, a \u017Cadna nie ucieka drugiej o wi\u0119cej ni\u017C trzy punkty na dwadzie\u015Bcia."
+  - profession: 6
+    displayName: "Paladyn"
+    text: "Paladyn trzyma miecz w jednej r\u0119ce, a modlitw\u0119 w drugiej. Siedem w si\u0142\u0119, siedem w inteligencj\u0119, po dwa w reszt\u0119."
+  - profession: 7
+    displayName: "Nekromanta"
+    text: "Nekromanta... Nie lubi\u0119 ich, ale powiem. Siedem w inteligencj\u0119, siedem w witalno\u015B\u0107, po dwa w reszt\u0119. Umarli s\u0142uchaj\u0105 tylko tych, kt\u00F3rzy sami trudno umieraj\u0105."
+  - profession: 8
+    displayName: "Iluzjonista"
+    text: "Iluzjonista \u0142\u0105czy rozum i urok. Siedem w inteligencj\u0119, siedem w charyzm\u0119, po dwa w reszt\u0119. I nigdy nie wierz w to, co ci pokazuje."
+  - profession: 9
+    displayName: "Mnich"
+    text: "Mnich porusza si\u0119 jak wiatr w koronach drzew. Siedem w zr\u0119czno\u015B\u0107, siedem w inteligencj\u0119, po dwa w reszt\u0119."
+  recipeReply: "Zapami\u0119tam."
+  loreLines:
+  - "Ten las pami\u0119ta czasy, gdy Akwitania nie mia\u0142a jeszcze barona. Drzewa ros\u0142y wolniej, a ludzie cz\u0119\u015Bciej s\u0142uchali."
+  - "Widzisz kruka na tamtej ga\u0142\u0119zi? To m\u00F3j przyjaciel. Widzi wi\u0119cej ni\u017C ja i plotkuje wi\u0119cej ni\u017C ty."
+  - "Prastary Ent \u015Bpi w sercu lasu od stu zim. Ka\u017Cdy, kto wchodzi g\u0142\u0119biej, budzi go odrobin\u0119 bardziej."
+  - "Drwale barona tn\u0105 drzewa przy drodze. Las si\u0119 nie skar\u017Cy. Las czeka."
+  - "M\u00F3wi\u0105 na mnie Mangolassi. Nie pytaj dlaczego. Albo zapytaj, jak wr\u00F3cisz \u017Cywy."
+  - "Grzyby w g\u0142\u0119bi lasu oddychaj\u0105 trucizn\u0105. Nie st\u00F3j w ich chmurze d\u0142u\u017Cej, ni\u017C musisz."
+  - "B\u0142\u0119dne ogniki to dusze tych, kt\u00F3rzy zgubili drog\u0119. Nie id\u017A za nimi, nawet je\u015Bli \u0142adnie \u015Bwiec\u0105."
+  loreReply: "Ciekawe..."
+  deathComments:
+  - "Poziom {poziom} i ju\u017C tutaj? Las ledwo zd\u0105\u017Cy\u0142 si\u0119 przywita\u0107."
+  - "{klasa} na poziomie {poziom}... Las widzia\u0142 ju\u017C takich. Le\u017C\u0105 pod mchem."
+  - "Znowu przy ognisku. Ziemia jeszcze pami\u0119ta tw\u00F3j \u015Blad."
+  - "Zgin\u0105\u0142e\u015B na poziomie {poziom}. Nast\u0119pnym razem patrz pod nogi, korzenie nie przepraszaj\u0105."
+  - "Kruk m\u00F3wi, \u017Ce dzielnie walczy\u0142e\u015B. Kruk k\u0142amie, ale mi\u0142o z jego strony."
+  deathReply: "Nast\u0119pnym razem p\u00F3jdzie lepiej."
+  repeatLines:
+  - "Las czeka, Wojciechu. Ja te\u017C, ale ja jestem cierpliwsza."
+  - "Id\u017A ju\u017C. Ognisko nie zaj\u0105c, nie ucieknie."
+  repeatReply: "Ruszam."
+  travelerName: "W\u0142\u00F3cz\u0119ga"

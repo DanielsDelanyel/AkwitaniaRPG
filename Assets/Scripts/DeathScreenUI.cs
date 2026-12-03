@@ -32,6 +32,14 @@ public class DeathScreenUI : MonoBehaviour
     [Tooltip("Uzywane, gdy gracz nie odwiedzil zadnego punktu odrodzenia.")]
     [TextArea] public string noRespawnMessage = "Nie znasz jeszcze zadnego bezpiecznego miejsca.";
 
+    [Header("Tryb Wyniszczenie")]
+    [Tooltip("Tytul i opis po smierci w trybie Endless - Lassi odnajduje bohatera.")]
+    [TextArea] public string endlessTitle = "Lassi ci\u0119 odnalaz\u0142a";
+    [TextArea] public string endlessMessage = "Las ci\u0119 pokona\u0142, ale Lassi wyci\u0105gn\u0119\u0142a ci\u0119 z mroku. Wszystko z tego biegu przepad\u0142o.";
+    [Tooltip("Opcjonalnie: napis na przycisku ratunku, zmieniany w trybie Endless.")]
+    public TMPro.TextMeshProUGUI reviveButtonLabel;
+    public string endlessReviveLabel = "Do ogniska";
+
     [Header("Przyciski")]
     public Button reviveButton;
     public Button mainMenuButton;
@@ -179,6 +187,16 @@ public class DeathScreenUI : MonoBehaviour
 
     private void UpdateTexts()
     {
+        // Wyniszczenie: zawsze powrot do obozu, bez punktow odrodzenia
+        if (GameSession.IsEndless)
+        {
+            if (titleText != null) titleText.text = endlessTitle;
+            if (messageText != null) messageText.text = endlessMessage;
+            if (reviveButtonLabel != null) reviveButtonLabel.text = endlessReviveLabel;
+            if (reviveButton != null) reviveButton.interactable = true;
+            return;
+        }
+
         if (titleText != null) titleText.text = titleMessage;
 
         bool canRevive = RespawnPoint.HasRespawnPoint || LocationManager.instance != null;
@@ -259,8 +277,8 @@ public class DeathScreenUI : MonoBehaviour
 
         if (deathPanel != null) deathPanel.SetActive(false);
 
-        // Kara za smierc - czesc zlota zostaje na polu bitwy
-        ApplyDeathPenalty();
+        // Kara za smierc - czesc zlota zostaje na polu bitwy (w Wyniszczeniu i tak wszystko przepada)
+        if (!GameSession.IsEndless) ApplyDeathPenalty();
 
         // Czas musi ruszyc PRZED przenosinami, bo LocationManager
         // uzywa korutyn z WaitForSeconds.
@@ -269,8 +287,10 @@ public class DeathScreenUI : MonoBehaviour
         // Przenosimy gracza do ostatniego bezpiecznego miejsca
         yield return TeleportToRespawn();
 
-        // Dopiero teraz stawiamy go na nogi
-        if (PlayerStats.instance != null) PlayerStats.instance.Revive(reviveHealthPercent);
+        // Dopiero teraz stawiamy go na nogi.
+        // Wyniszczenie: przy ognisku stoi czysta postac (poziom 1, bez lupu z biegu).
+        if (GameSession.IsEndless && RunTracker.instance != null) RunTracker.instance.ResetForCamp();
+        else if (PlayerStats.instance != null) PlayerStats.instance.Revive(reviveHealthPercent);
 
         if (InventoryUI.instance != null) InventoryUI.instance.UpdatePlayerInfoUI();
 
@@ -301,6 +321,13 @@ public class DeathScreenUI : MonoBehaviour
 
         string scene = RespawnPoint.CurrentScene;
         string spawnId = RespawnPoint.CurrentSpawnId;
+
+        // Wyniszczenie: Lassi zawsze sciaga bohatera do obozu
+        if (GameSession.IsEndless)
+        {
+            scene = LocationManager.instance.endlessStartLocation;
+            spawnId = LocationManager.instance.endlessStartSpawnId;
+        }
 
         // Gracz nie odwiedzil zadnego punktu - wracamy na start gry
         if (string.IsNullOrEmpty(scene))

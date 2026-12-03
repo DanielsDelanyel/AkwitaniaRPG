@@ -57,7 +57,7 @@ MonoBehaviour:
   - text: "S\u0142ysza\u0142em, \u017Ce masz dla mnie zlecenie, co to takiego?"
     nextNode: {fileID: 11400000, guid: c0462e488dbe59b4db2ac6bb04b9f847, type: 2}
     affinityChange: 0
-    questToStart: {fileID: 11400000, guid: bb123e49c59c1634a9ba2b2488a78631, type: 2}
+    questToStart: {fileID: 0}
     questToComplete: {fileID: 0}
     requiredQuest: {fileID: 11400000, guid: bb123e49c59c1634a9ba2b2488a78631, type: 2}
     requiredState: 0

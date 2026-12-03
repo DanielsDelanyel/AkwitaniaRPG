@@ -14,7 +14,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/World.unity
     guid: 856c61ba9c30d404fa7bc3652aaa10f3
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/MysteriousCave_interior.unity
     guid: df9d49e4b6aa7bd4091364df8cefb7af
   - enabled: 1
@@ -32,6 +32,24 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Castle_and_area.unity
     guid: 70e15af988ef94747953b7ca298a9ec9
+  - enabled: 1
+    path: Assets/Scenes/Run_Forest.unity
+    guid: 3f080ed68802ff84ea9e73f8b80c4d4d
+  - enabled: 1
+    path: Assets/Scenes/Camp.unity
+    guid: 01dc25b32f2ae1c4a8f385f001f046b9
+  - enabled: 1
+    path: Assets/Scenes/CastlesOutskirts.unity
+    guid: e7cc0967aafcf134c89534c92e08d49c
+  - enabled: 1
+    path: Assets/Scenes/NoonesLandForest.unity
+    guid: cf37a609638d4f549b89630615f26b49
+  - enabled: 1
+    path: Assets/Scenes/MainVillageArea.unity
+    guid: a6bf8f27f648ea844bba8f14e3d1ecc4
+  - enabled: 1
+    path: Assets/Scenes/RoseliaHouse_Interior.unity
+    guid: 31e5e7a21ab46cb41b363068d8b525b5
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0

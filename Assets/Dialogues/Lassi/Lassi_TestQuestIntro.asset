@@ -21,3 +21,16 @@ MonoBehaviour:
     questToComplete: {fileID: 0}
     requiredQuest: {fileID: 0}
     requiredState: 2
+    setFlag: 
+    hideIfFlag: 
+    showOnlyIfFlag: 
+  - text: Wybacz, nie mam teraz czasu...
+    nextNode: {fileID: 0}
+    affinityChange: 0
+    questToStart: {fileID: 0}
+    questToComplete: {fileID: 0}
+    requiredQuest: {fileID: 0}
+    requiredState: 2
+    setFlag: 
+    hideIfFlag: 
+    showOnlyIfFlag: 

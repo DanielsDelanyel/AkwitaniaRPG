@@ -23,6 +23,14 @@ public class MainMenuUI : MonoBehaviour
     public Button creditsButton;
     public Button quitButton;
 
+    [Header("Tryb Wyniszczenie")]
+    [Tooltip("Przycisk 'Endless' - start trybu Wyniszczenie w obozie.")]
+    public Button endlessButton;
+    [Tooltip("Dopoki zaznaczone, 'Nowa gra' i 'Wczytaj gre' sa nieaktywne " +
+             "(tryb fabularny wroci pozniej). Wyglad wylaczonego przycisku ustawiasz " +
+             "w komponencie Button (Color Tint -> Disabled Color albo Sprite Swap -> Disabled Sprite).")]
+    public bool storyModeLocked = true;
+
     [Header("Przyciski Powrotu")]
     [Tooltip("Przycisk 'Wstecz' w panelu opcji.")]
     public Button optionsBackButton;
@@ -107,8 +115,10 @@ public class MainMenuUI : MonoBehaviour
 
         ShowMainPanel();
 
-        // Brak zapisu = przycisk wyszarzony, a nie klikalny w pustke
-        if (loadGameButton != null) loadGameButton.interactable = HasSave();
+        // Brak zapisu = przycisk wyszarzony, a nie klikalny w pustke.
+        // Tryb fabularny zablokowany = oba przyciski fabuly wyszarzone.
+        if (newGameButton != null) newGameButton.interactable = !storyModeLocked;
+        if (loadGameButton != null) loadGameButton.interactable = !storyModeLocked && HasSave();
 
         // Wjazd z czerni
         if (fadeGroup != null)
@@ -134,6 +144,7 @@ public class MainMenuUI : MonoBehaviour
     {
         Wire(newGameButton, OnNewGameClicked);
         Wire(loadGameButton, OnLoadGameClicked);
+        Wire(endlessButton, OnEndlessClicked);
         Wire(optionsButton, ShowOptionsPanel);
         Wire(creditsButton, ShowCreditsPanel);
         Wire(quitButton, OnQuitClicked);
@@ -256,6 +267,7 @@ public class MainMenuUI : MonoBehaviour
     private void StartNewGame()
     {
         GameSession.IsLoadingSave = false;
+        GameSession.IsEndless = false;
         SaveManager.ResetSession();   // czysty licznik czasu gry
         EnterGame();
     }
@@ -269,6 +281,16 @@ public class MainMenuUI : MonoBehaviour
         }
 
         GameSession.IsLoadingSave = true;
+        GameSession.IsEndless = false;
+        EnterGame();
+    }
+
+    // Tryb Wyniszczenie: start w obozie (LocationManager -> Endless Start Location)
+    private void OnEndlessClicked()
+    {
+        GameSession.IsLoadingSave = false;
+        GameSession.IsEndless = true;
+        SaveManager.ResetSession();
         EnterGame();
     }
 
@@ -352,9 +374,13 @@ public static class GameSession
     // Miejsce na przyszly numer slotu zapisu
     public static int SaveSlot = 1;
 
+    // Czy gracz kliknal "Endless" (tryb Wyniszczenie) zamiast trybu fabularnego?
+    public static bool IsEndless;
+
     public static void Reset()
     {
         IsLoadingSave = false;
+        IsEndless = false;
         SaveSlot = 1;
     }
 }

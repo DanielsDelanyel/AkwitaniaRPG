@@ -3,7 +3,7 @@
 Ten plik prowadzi Claude. Zbiera, co już zrobiliśmy, jak zbudowany jest projekt i co zostało do zrobienia.
 **Claude aktualizuje go po każdej sesji pracy nad grą.** Opis gry dla innych ludzi jest w `README.md`.
 
-Ostatnia aktualizacja: **2026-11-23** (ciemny obraz w buildzie przy innej rozdzielczości)
+Ostatnia aktualizacja: **2026-12-01** (Wyniszczenie: menu Endless, obóz z Lassi, pętla komnat)
 
 ---
 
@@ -13,7 +13,7 @@ Ostatnia aktualizacja: **2026-11-23** (ciemny obraz w buildzie przy innej rozdzi
 - Folder lokalny: `P:\Unity Projects\Projekt_Akwitania`
 - Skrypty: `Assets/Scripts` (płasko, ok. 100 plików), narzędzia edytora w `Assets/Scripts/Editor`
 - Sceny: patrz „Spis zawartości projektu” niżej.
-- Docelowa długość gry: **2–3 h** (zmienione z 0,5–2 h, 2026-11-03).
+- **Od 2026-12-01 najpierw tryb Wyniszczenie** (Hades + RPG, opis w sekcji „Wyniszczenie” niżej). Tryb fabularny (docelowo 2–3 h) powstaje potem i odblokowuje się za dojście do wybranego piętra Wyniszczenia.
 - Ostatnie commity: V0.5.3 (2026-10-11), V0.5.4 (2026-10-25)
 
 ## Architektura i konwencje (trzymać się ich)
@@ -34,7 +34,7 @@ Ostatnia aktualizacja: **2026-11-23** (ciemny obraz w buildzie przy innej rozdzi
 - Sceny i prefaby otwarte w Unity Claude zmienia tylko instrukcjami do wyklikania w Inspektorze, bo jego zmiana mogłaby się pogryźć z niezapisanymi zmianami.
 - Gdy prośba brzmi „oceń, nie rób za mnie”, Claude tylko ocenia i podpowiada kierunek, bez gotowych rozwiązań.
 - **Zanim Claude zacznie przeglądać pliki, sprawdza „Spis zawartości projektu” niżej.** Po dodaniu nowej mechaniki, przedmiotu, postaci czy sceny dopisuje je do spisu.
-- Plan pracy: krótka runda bugfixów → fabuła na papierze → jeden grywalny wycinek gry (np. wieś + las z entem + jaskinia z bossem) → rozbudowa świata. Bez nowych mechanik, chyba że wymaga ich konkretna treść.
+- Plan pracy (od 2026-12-01): demo Wyniszczenia (kamienie milowe W1–W6 na GitHubie) → pełne Wyniszczenie (W7) → tryb fabularny (M2–M8). Najpierw kod na placeholderach, grafiki dochodzą równolegle.
 
 ---
 
@@ -50,7 +50,7 @@ Szybka mapa tego, co już jest w grze. Ścieżki względem `Assets/`.
 | `Main_Village`, `Forest`, `Castle_and_area` | nowe regiony (2026-11-03), jeszcze puste |
 | `VillageHouse_Interior` | wnętrze domu we wsi |
 | `MysteriousCave_interior` | prawie pusta (3 KB) |
-| `SampleCave.unity` | leży w `Assets/` (nie w `Scenes/`), 0,5 MB – jaskinia z bossem? do sprawdzenia/uporządkowania |
+| `SampleCave` | przeniesiona do `Scenes/`, 0,5 MB – jaskinia z bossem? do sprawdzenia/uporządkowania |
 | `SampleScene` | pozostałość, do usunięcia |
 
 ### Skrypty (`Scripts/`, 101 plików + 3 w `Editor/`)
@@ -60,8 +60,9 @@ Szybka mapa tego, co już jest w grze. Ścieżki względem `Assets/`.
 - **NPC i dialogi:** `NPCInteraction` (rozmowa, warunki startu dialogu, kara za prowokację), `NPCStats` (sympatia), `DialogueManager`, `DialogueNode` (opcje z flagami), `GiftSlot` (prezenty)
 - **Przedmioty, ekwipunek, handel:** `ItemData`, `ItemDatabase`, `ItemFactory`, `ItemPickup`, `RarityUtils`, `InventoryUI`, `InventorySlot`, `InventoryTooltip`, `ContextMenuUI`, `SplitAmountUI`, `ShopManager`, `ShopItemSlot`, `TradeCenterSlot`, `TreasureChest`, `ChestRayEffect`, `LootArcMotion`
 - **Zadania:** `Quest`, `QuestDatabase`, `QuestManager`, `QuestProgress`, `QuestLogUI`, `QuestLogEntry`
-- **Umiejętności:** `SkillData`, `SkillDatabase`, `SkillTreeUI`, `SkillNodeUI`, `SkillTreeArrow`, `PanZoomContent`, `PanZoomInputArea`, `SkillBarUI`, `SkillBarSlot`, `SkillHUD`, `SkillHUDSlot`
+- **Umiejętności:** `DashStrike` (dash-cios z kijem, odblokowanie znacznikiem), `SkillData`, `SkillDatabase`, `SkillTreeUI`, `SkillNodeUI`, `SkillTreeArrow`, `PanZoomContent`, `PanZoomInputArea`, `SkillBarUI`, `SkillBarSlot`, `SkillHUD`, `SkillHUDSlot`
 - **Kamera i mapa:** `CameraZoom` (przybliżanie =/-, na wirtualnej kamerze Cinemachine), `MapUI` (mapa pod M, widok lokacji/świata pod Tab, sama buduje UI), `MapRegionInfo` (opis lokacji dla mapy, opcjonalna własna grafika), `MinimapUI` (okrągła minimapa w prawym górnym rogu, ramka-obrazek np. kompas w polu Frame Sprite)
+- **Wyniszczenie:** `MetaProgress` (meta.json), `RunTracker`, `CampLassiTalk` + `LassiCampTalkData`, `CampMerchantTalk` + `CampMerchantData`, `EssenceCounterUI`, `RunManager`, `Room`, `RoomExit`, `RunStartGate`
 - **Świat, lokacje, zapis:** `LocationManager`, `RegionBorder`, `LocationEntrance`, `LocationSpawnPoint`, `RespawnPoint`, `ScreenFader`, `WorldState`, `UniqueId`, `SaveManager`, `SaveData`, `ElevationZone`, `TunnelOverlay`, `FadeWhenPlayerBehind`
 - **Menu i ustawienia:** `MainMenuUI`, `PauseMenuUI`, `DeathScreenUI`, `OptionsMenu`, `OptionsTabsUI`, `GameSettings`, `KeyRebindButton`, `KeyRebindPopup`, `StatsUI`, `FeedbackPanel`, `UIEscapeHandler`, `UILock`
 - **Dźwięk:** `SoundManager`, `MusicPlayer`
@@ -130,19 +131,56 @@ Handel i sklepy, bonusy klas, dash, skrzynie z łupem po łuku, lokacje (additiv
 - **Ciemny obraz przy rozdzielczości innej niż natywna (2026-11-23):** build uruchomiony w pełnym ekranie z portretową rozdzielczością (1080×1920 na monitorze 1920×1080) renderuje kwadrat 1080×1080 z dodatkowo nałożoną gammą (kolory = oryginał^2.2). To nie post-processing (kamera MainMenu ma go wyłączonego, `Fader` nieaktywny). Projekt: Linear, DX12 (Auto Graphics API), Unity 6000.3.5f2. Układ pod telefon testować w **Device Simulator** albo w oknie (`-screen-fullscreen 0`). Test teorii: wyłączyć Auto Graphics API for Windows i dać Direct3D11 na górę. MainMenu nie jest gotowe na pion: przyciski kotwiczone w lewym dolnym rogu, `Background` i `LogoGroup` rozciągnięte (0–1), więc ściskane.
 - Plan mapy świata: Azgaar (planowanie), potem Wonderdraft/Inkarnate (grafika), potem Krita (postarzenie w stylu mapy Królestw Północy).
 
+### 2026-11-27
+- **Porządki z GitHuba:** prefaby `Prefabs/Boar` i `Prefabs/Sheep` już usunięte; `Tiles/wall_tops_32.png` nieużywany w paletach ani w sprawdzonych scenach, do usunięcia w Unity (#3). Lista `keyRebindButtons` pusta w prefabie i w MainMenu (#6 zrobione). Lassi: `Quest To Start` zostaje tylko w `Lassi_TestQuestIntro`, opcja zlecenia w `Start` i `Start_known` już nie startuje zadania; dodana odmowa „Może później…” (#7). `Lassi_Introduced` prowadzi do `Lassi_Start_known`, więc opcja zadania jest.
+- **Zapis śmierci (`Creature`):** pole `rememberDeath` (domyślnie wyłączone). Przy śmierci ustawia znacznik `dead_<UniqueId>` w `WorldState`; w `Awake` stworzenie z tym znacznikiem od razu się wyłącza i niszczy. Wymaga `UniqueId` na obiekcie w scenie. Tylko dla ręcznie postawionych (ent, drwale, bossowie), nie dla `SpawnZone`. Sprawdzone w Unity, działa (#8).
+- **Przewijanie opcji dialogu (`DialogueManager`, #9):** przy starcie gry `OptionsArea` jest owijane w `OptionsViewport` (ScrollRect + RectMask2D, to samo miejsce i rozmiar), dostaje `ContentSizeFitter` i rośnie w dół; kółko myszy i przeciąganie, pasek po prawej (AutoHide). Pola `scrollableOptions`, `scrollSensitivity`, `showScrollbar`, kolory paska. Po każdym węźle lista wraca na górę. Scena bez zmian.
+
+### 2026-11-29
+- **Ramki UI 9-slice (#10):** instrukcja dla użytkownika (Sprite Editor → Border, Image Type: Sliced, Pixels Per Unit Multiplier). Główne grafiki ram: `UI/Action_panel.png` (10 okien `Background…`), `UI/Gemini_Generated_Image_dqgth…-export.png` (`SkillBar`, `SkillsPanel`, `Stats`, `TooltipWindow`, `SplitPanel`), `UI/dialog template.jpg` (`MenuBox`, `ContextMenuArea`), `UI/dialogue_background.png` (`DialogueWindow`), plus nierozpoznany arkusz paneli (`MainPanel`, `DeathPanel`, `QuestLogWindow`…) i arkusz przycisków. `Action_panel` i `dialog template` mają Filter Mode Bilinear (do zmiany na Point).
+- **`LocationEntrance`: prostokątny obszar wejścia.** Pola `useBoxArea`, `interactionSize` (X, Y), `interactionOffset`; metoda `IsInRange`. Domyślnie wyłączone, więc stare wejścia działają kołem `interactionRange` jak dotąd. Gizmo rysuje prostokąt. Powód: do domu dało się wejść od dachu i od tyłu.
+
+### 2026-11-30
+- **Dash-cios (#18), nowy `DashStrike` (na graczu):** dash z kijem przelatuje przez przeciwników (na czas dasha `Physics2D.IgnoreCollision` z pobliskimi stworzeniami) i trafia każdego raz za 70–85% obrażeń zwykłego ciosu (`PlayerCombat.CalculateMeleeDamage`, nowa wspólna metoda), z krytykiem i efektem dodatkowym broni. Trafienia liczone `CircleCastAll` po drodze, przyzwane szkielety pomijane. Odblokowanie: znacznik `Umiejetnosc_DashCios` w `WorldState` (ustawić w dialogu Bogdana polem `Set Flag`), komunikat nad głową przy odblokowaniu; `debugAlwaysUnlocked` do testów. `ItemData` ma nowe pole `isStaff` (zaznaczyć w QuaterStaff i Wukong's Staff).
+
+### 2026-12-01
+- **Zwrot w planie: najpierw tryb Wyniszczenie** (wywiad z użytkownikiem po konsultacji z grafikiem; koncepcja w sekcji „Wyniszczenie”). Przerobione: roadmapa (artefakt + PDF), „Grafiki do Akwitanii” (nowa sekcja z planem demo, stary plan opisany jako tryb fabularny, odpowiedź w komentarzu o kierunkach: 4), GitHub: kamienie milowe M2–M8 przemianowane na „Fabuła: …”, nowe W1–W7, etykieta `priorytet: 2 – wycinek` → `priorytet: 2 – demo`, nowa `wyniszczenie`, 29 nowych zadań (#59–#87), 7 przeniesionych do W, reszta fabuły bez numerów z `priorytet: 4 – później`.
+- **Menu → Endless:** `MainMenuUI` ma `endlessButton` i `storyModeLocked` (domyślnie włączone: „Nowa gra” i „Wczytaj grę” nieaktywne). `GameSession.IsEndless`; `LocationManager` ma `endlessStartLocation` = `Oboz` i `endlessStartSpawnId` = `Start`.
+- **Meta-postęp:** nowy `MetaProgress` (statyczny, plik `meta.json` obok zapisów, osobno od `save01.json`): znaczniki, usłyszane przepisy, waluta stała (licznik), liczba biegów i śmierci, dane ostatniego biegu.
+- **Lassi w obozie:** `CampLassiTalk` (na Lassi w scenie `Oboz`) + dane `LassiCampTalkData` (plik `Dialogues/Lassi/Lassi_Oboz.asset`: pierwsze spotkanie, 10 przepisów na klasy, 7 kwestii lore, 5 komentarzy do śmierci z `{poziom}`/`{klasa}`/`{komnaty}`/`{zabojca}`, kwestie powtórki). Przy każdej wizycie jeden temat: pierwsze spotkanie → komentarz śmierci (80%) → przepis (40%, każdy raz na całą grę) → lore (bez powtórki z rzędu); potem tylko krótkie pożegnanie. Węzły dialogu tworzone w trakcie gry i podstawiane do `NPCInteraction.startingNode`.
+- **`RunTracker`** (w Bootstrap): w trybie Endless zapisuje śmierć (poziom, klasa, komnaty) do `MetaProgress`; `BeginRun()` resetuje postać na start biegu.
+- **Pętla komnat (#59–#63, #65):** jedna scena biegu (`Bieg_Las`), komnaty to prefaby. `Room` (punkty wejścia/spawnu/nagrody, `cameraBounds` dla `CinemachineConfiner2D`, wyjścia, fale wrogów; wrogowie dostają `Aggressive`, duży zasięg agro i mnożnik trudności HP/obrażeń), `RoomExit` (zamknięte do oczyszczenia, potem ikona nagrody NASTĘPNEJ komnaty; `blocker`, wizualia), `RunManager` (pule prefabów: walka/handlarz/minibos/boss; trasa 4 walki → minibos → 4 walki → handlarz → boss, potem okrążenia z `difficultyPerLoop`; 1–3 wyjścia, szansa na drzwi do handlarza; nagrody EXP/złoto/przedmiot z `LootTable`, minibos/boss dają walutę stałą; przejście z ekranem `LocationManager.fader`), `RunStartGate` (trigger w obozie: `RunTracker.BeginRun` + `GoTo(Bieg_Las)`). `RunTracker`: zapamiętuje stan początkowy postaci, reset (poziom, statystyki, złoto, umiejętności, ekwipunek) + broń i przedmioty startowe. `DeathScreenUI` w trybie Endless: „Lassi cię odnalazła”, bez kary złota, powrót do `Oboz` i reset postaci.
+
+### 2026-12-02
+- **Nazwy w projekcie:** obóz to scena **`Camp`** (spawn `CampSpawn`, wyjście `IntoForest` z `RunStartGate`), scena biegu to **`Run_Forest`**, pierwsza komnata `Prefabs/Rooms/Las_01`. `RunTracker` siedzi na Canvasie w Bootstrap.
+- **Błąd „Scene 'Oboz' couldn't be loaded” i znikający Canvas:** w Bootstrap były DWA `LocationManager` (na obiekcie LocationManager i omyłkowo na Canvasie). Singleton niszczy duplikat razem z całym obiektem, więc ginął Canvas (UI, `RunTracker`, minimapa), a działał ten ze starym `Oboz`. Rozwiązanie: usunąć komponent z Canvasa, ustawić pola na obiekcie LocationManager.
+- `MinimapUI` i `MapUI` szukają Canvasa ze swojej sceny (`FindOwnCanvas`), a nie pierwszego lepszego (łapały Canvas MainMenu); minimapa nie rzuca błędu, gdy Canvas zniknie.
+- Las_01: Closed/Open Visual wyjść wskazywały na samo wyjście (wyłączałoby całe wyjście) → do ustawienia na None.
+- „Grafiki do Akwitanii”: tabela „Kolejność dla grafika: demo Wyniszczenia” (19 pozycji, priorytety 1–3, kolumna Status; P1 224 h, P2 240 h, P3 60 h, z poprawkami ok. 630 h).
+- GitHub: zamknięte #59, #60, #61, #62, #64, #65, #69, #77, #82 (pętla komnat działa w Unity, nagrody z Item Prefab z ItemData); komentarze postępu w #18, #63, #66, #67, #68, #84. Faktyczne nazwy: scena obozu `Oboz` (użytkownik przemianował z `Camp`), scena biegu `Run_Forest`.
+- **Okruchy esencji (#67):** waluta stała. Za każdą komnatę z walką `biomeLevel × essencePerRoom` (las 1, 2. kraina 2, 3. kraina 3), opcjonalna premia za minibossa/bossa (`miniBossCurrency`, `bossCurrency`, domyślnie 0). Ceny ulepszeń rosną wykładniczo. `MetaProgress.EssenceText` (odmiana: okruch/okruchy/okruchów), `TrySpendCurrency`, poziomy ulepszeń. Licznik `EssenceCounterUI`. `RunTracker.essenceEarned` do podsumowania.
+- **Tajemniczy handlarz w obozie (#78):** `CampMerchantTalk` + `CampMerchantData` (`Dialogues/Shopkeeper/Handlarz_Oboz.asset`): powitanie → sklep stałych ulepszeń (cena = baseCost × costMultiplier^poziom) / opowieść o krainie / pożegnanie. Ulepszenia: twarda skóra (+WIT), siła drwala (+SIŁ), wrodzony talent (+punkty), sakiewka (+25 zł), zapasowa mikstura, Dash-cios (znacznik w MetaProgress). Działają na start biegu (`RunTracker.permanentUpgrades` = ten sam plik). W obozie handlarz bez zawodu „Kupiec”; między komnatami handluje sprzętem. `DialogueOption.onChosen` (NonSerialized) – opcje z kodu mogą coś robić po wyborze.
+
 ---
 
+## Wyniszczenie (koncepcja, ustalona 2026-12-01)
+- **Hades + RPG.** Gramy Wojciechem. Obóz (jedna komnata) → bieg przez komnaty krainy → minibos w połowie → boss na końcu → kolejne krainy → nieskończone piętra. Po śmierci powrót do obozu.
+- **W biegu:** EXP i poziomy, punkty statystyk i umiejętności, klasy liczone z podziału punktów jak dotąd. Nagrody za komnaty: EXP i punkty, przedmioty z rzadkością, złoto (wybór drogi po symbolu nad drzwiami). Handlarz między komnatami. **Po śmierci wszystko z biegu przepada.**
+- **Obóz:** za walutę stałą (okruchy esencji) bonusy startowe, nowe bronie, nowe gałęzie umiejętności, lepsze łupy. Do tego stojak z bronią i manekin.
+- **Rozmowy:** tylko handlarz i bossowie przed walką (zwykły `DialogueManager`).
+- **Demo:** 1 kraina, **Zaczarowany Las**: 6 przeciwników (dzik, wilk, drzewiec, grzybiak, rój os, błędny ognik), minibos (np. wilk alfa), boss **Prastary Ent**; bieg ok. 15 min, po bossie kolejne okrążenia z wyższą trudnością. Postacie w **4 kierunkach**.
+- **Szacunek:** kod demo ok. 355 h (6–9 mies. przy 10–15 h/tydz.), grafiki demo ok. 580 h (9–14 mies. przy 10–16 h/tydz.), demo ok. wrzesień 2027 – luty 2028. Pełne Wyniszczenie: +650 h grafiki. Tryb fabularny potem ok. 1100–1200 h grafiki.
+- Gdzie: roadmapa (artefakt „Roadmapa Akwitanii”, wersja z 2026-12-01 + PDF), sekcja „Wyniszczenie: grafiki do demo” w „Grafikach do Akwitanii”, GitHub W1–W7 (#59–#87 + przeniesione #12, #17, #18, #48, #50, #52, #53).
+
 ## Otwarte sprawy
-- [ ] **NASTĘPNE (ustalone 2026-11-13): przebudowa dialogów, etap 1** – kwestia gracza w oknie (portret + imię Wojciecha, klik „dalej”), pole pełnej kwestii gracza, opcje „bez wypowiedzi”, ręczny auto-wybór w węźle (nie liczyć opcji!), puste pole na głos. Nowe pola opcjonalne, stare 17 węzłów działa bez zmian. Klawisz „dalej”: nie Spacja (dash) ani E. Etap 2 (później, z `CutscenePlayer`): lista kwestii z wieloma mówiącymi (scena z baronem: baron, Bogdan, Wojciech).
+- [ ] **NASTĘPNE (2026-12-02):** test handlarza w obozie i okruchów w Unity; commit + push. Potem: #63 + #81 podsumowanie biegu → #66 towar handlarza z głębokości → #70 tempo poziomów. Po bossie docelowo nowa kraina (#84); w demo okrążenie lasu.
+- [ ] Przebudowa dialogów, etap 1 (#57, odłożona do trybu fabularnego) – kwestia gracza w oknie (portret + imię Wojciecha, klik „dalej”), pole pełnej kwestii gracza, opcje „bez wypowiedzi”, ręczny auto-wybór w węźle (nie liczyć opcji!), puste pole na głos. Nowe pola opcjonalne, stare 17 węzłów działa bez zmian. Klawisz „dalej”: nie Spacja (dash) ani E. Etap 2 (później, z `CutscenePlayer`): lista kwestii z wieloma mówiącymi (scena z baronem: baron, Bogdan, Wojciech).
 - [ ] Sprawdzić w Unity, czy `FadeWhenPlayerBehind` jest dodany do prefabu drzewa i działa.
 - [ ] MainMenu → `MainMenuUI` → **Options Back Button** jest puste. Podpiąć `BackOptionsButton`.
 - [ ] Usunąć zbędne `Global Volume`: 2 w prefabie opcji (pod `FullScreenText (TMP)` i `FullScreenToggle`) i 1 w Bootstrap pod Canvasem.
-- [ ] `OptionsMenu` → lista Key Rebind Buttons ma stare wpisy. Ustawić rozmiar 0, bo już niepotrzebna.
 - [ ] Lassi: opcjonalny węzeł powitania „znajomy” (`Lassi_Start_Znajomy`) i przepięcie powrotów z `ask_for_place`, `ask_for_someone` i `flirt`.
-- [ ] Dialog Lassi: po przedstawieniu się w menu `Lassi_Introduced` brakuje opcji zadania, a zadanie testowe startuje dwa razy (na opcji w Start i w Intro).
-- [ ] Zabity ent wraca po ponownym wejściu do lokacji, bo jego śmierć nie jest zapisywana.
 - [ ] Ramki UI jako 9-slice (Sprite Editor → Border, Image Type: Sliced).
-- [ ] Okno dialogu: `OptionsArea` (wysokość 337, odstęp 50) mieści ok. 5 opcji. Przy większej liczbie przyciski wyjdą poza ramkę, więc zmniejszyć odstęp, powiększyć obszar albo dodać stałe przyciski 6–8.
+- [ ] Sprawdzić w Unity przewijanie opcji dialogu (Lassi ma 6+ opcji), potem zamknąć #9.
 
 ## Pomysły na później (po pierwszym wycinku gry)
 - Poziomy trudności. Na łatwym np. 1,5 s przerwy dzika po szarży; ta przerwa jest teraz w kodzie, ale nie działa.
