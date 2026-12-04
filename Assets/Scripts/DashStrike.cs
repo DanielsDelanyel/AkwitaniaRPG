@@ -179,7 +179,7 @@ public class DashStrike : MonoBehaviour
         int damage = Mathf.Max(1, Mathf.RoundToInt(strikeBaseDamage * percent));
 
         PlayerStats st = PlayerStats.instance;
-        bool isCrit = canCrit && st != null && Random.Range(0f, 100f) < st.critChance;
+        bool isCrit = canCrit && st != null && st.RollCrit();
         if (isCrit) damage = Mathf.RoundToInt(damage * st.critDamageMultiplier);
 
         Vector2 hitDir = ((Vector2)creature.transform.position - (Vector2)transform.position).normalized;

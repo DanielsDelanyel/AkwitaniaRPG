@@ -72,7 +72,7 @@ public class FireSparkProjectile : WandSpell
         {
             alreadyHit.Add(creature);
 
-            bool isCrit = Random.Range(0f, 100f) < PlayerStats.instance.critChance;
+            bool isCrit = PlayerStats.instance.RollCrit();
             int finalDmg = isCrit
                 ? Mathf.RoundToInt(damage * PlayerStats.instance.critDamageMultiplier)
                 : damage;

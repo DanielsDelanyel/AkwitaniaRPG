@@ -45,6 +45,18 @@ public class PlayerStats : MonoBehaviour, IDamageable
     public float critChance = 10f;
     public float critDamageMultiplier = 2f;
 
+    // --- Chwilowe bonusy z umiejetnosci (PlayerPassives / aktywne). Nie sa liczone
+    // w RecalculateStats, wiec nie znikaja przy zmianie statystyk. ---
+    [System.NonSerialized] public float bonusDamagePercent = 0f;    // pasywne (Szal bitewny) - ustawia PlayerPassives co klatke
+    [System.NonSerialized] public float buffDamagePercent = 0f;     // aktywne (np. Piesn wojenna)
+    [System.NonSerialized] public float tempCritBonus = 0f;         // Cien po dashu: zuzywany przy nastepnym ciosie
+    [System.NonSerialized] public float damageTakenMultiplier = 1f; // np. Kamienna skora (0.4 = -60%)
+    [System.NonSerialized] public float goldGainMultiplier = 1f;    // Zloty jezyk
+    [System.NonSerialized] public float bonusDiscount = 0f;         // Zloty jezyk (doliczane do discount w sklepie)
+
+    // Odpalane po kazdym otrzymanym ciosie, ZANIM gra sprawdzi smierc (Drugi oddech moze uratowac)
+    public System.Action onAfterDamage;
+
     [Header("Rozwoj Postaci")]
     public int level = 1;
     public int currentExp = 0;
@@ -233,7 +245,23 @@ public class PlayerStats : MonoBehaviour, IDamageable
     // Uzywaj tego wszedzie zamiast samego damageMultiplier!
     public float GetTotalDamageMultiplier()
     {
-        return damageMultiplier * (1f + equipDmgPercent / 100f);
+        return damageMultiplier * (1f + equipDmgPercent / 100f) * (1f + (bonusDamagePercent + buffDamagePercent) / 100f);
+    }
+
+    // Rzut na krytyk dla atakow gracza. Bonus z Cienia po dashu dziala na JEDEN cios.
+    public bool RollCrit()
+    {
+        float chance = critChance + tempCritBonus;
+        if (tempCritBonus > 0f) tempCritBonus = 0f;
+        return Random.Range(0f, 100f) < chance;
+    }
+
+    // Zloto z wrogow i lupu (z mnoznikiem Zlotego jezyka)
+    public int AddLootMoney(int amount)
+    {
+        int gained = Mathf.RoundToInt(amount * goldGainMultiplier);
+        currentMoney += gained;
+        return gained;
     }
 
     // Zuzycie staminy (np. przez dash). Zwraca false, jesli zabraklo si.
@@ -265,6 +293,7 @@ public class PlayerStats : MonoBehaviour, IDamageable
         int totalDefense = Mathf.RoundToInt(GetTotal(baseDef, equipDef) * defenseMultiplier);
         int finalDamage = damage - totalDefense;
         if (finalDamage < 1) finalDamage = 1;
+        finalDamage = Mathf.Max(1, Mathf.RoundToInt(finalDamage * damageTakenMultiplier));
 
         currentHealth -= finalDamage;
         invincibilityTimer = invincibilityTime;
@@ -278,6 +307,9 @@ public class PlayerStats : MonoBehaviour, IDamageable
         }
 
         if (onHealthChangedCallback != null) onHealthChangedCallback.Invoke();
+
+        // Umiejetnosci reagujace na cios (np. Drugi oddech leczy przy niskim zdrowiu)
+        if (onAfterDamage != null) onAfterDamage.Invoke();
 
         if (currentHealth <= 0)
         {

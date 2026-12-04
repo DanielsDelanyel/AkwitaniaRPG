@@ -141,5 +141,10 @@ public class SummonedCreatureAI : MonoBehaviour
 
         Vector2 hitDir = (target.transform.position - transform.position).normalized;
         target.TakeDamage(attackDamage, false, hitDir);
+
+        // Efekt przy trafieniu (np. zatrucie z Koscianej hordy)
+        Creature me = GetComponent<Creature>();
+        if (me != null && me.onHitStatus != null && target != null)
+            me.onHitStatus.TryProc(target.GetComponent<StatusEffectController>());
     }
 }

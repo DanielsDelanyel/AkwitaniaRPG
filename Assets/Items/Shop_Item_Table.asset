@@ -1,0 +1,146 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23f433710f2b8ee40ab5932aa263e90e, type: 3}
+  m_Name: Shop_Item_Table
+  m_EditorClassIdentifier: Assembly-CSharp::LootTable
+  minRolls: 1
+  maxRolls: 3
+  allowDuplicates: 1
+  mergeStacks: 1
+  emptyWeight: 0
+  entries:
+  - item: {fileID: 11400000, guid: 07132ce438ff896439b9be96f8306a3d, type: 2}
+    minAmount: 1
+    maxAmount: 3
+    weight: 0
+    guaranteed: 1
+    guaranteedChance: 0
+  - item: {fileID: 11400000, guid: 9519be2c317aa6749bc0a80f5e9cc328, type: 2}
+    minAmount: 2
+    maxAmount: 4
+    weight: 0
+    guaranteed: 1
+    guaranteedChance: 0
+  - item: {fileID: 11400000, guid: ef801eed789d4284bba31baf50ff006c, type: 2}
+    minAmount: 1
+    maxAmount: 1
+    weight: 0
+    guaranteed: 0
+    guaranteedChance: 0
+  - item: {fileID: 11400000, guid: c4199c318930b0e46bf80b93c12d87a5, type: 2}
+    minAmount: 1
+    maxAmount: 1
+    weight: 0
+    guaranteed: 0
+    guaranteedChance: 0
+  - item: {fileID: 11400000, guid: f080f79cf0d460c4ea334b50e143827b, type: 2}
+    minAmount: 1
+    maxAmount: 1
+    weight: 0
+    guaranteed: 0
+    guaranteedChance: 0
+  - item: {fileID: 11400000, guid: 87aa792088325b9449c10c6d46e4972d, type: 2}
+    minAmount: 1
+    maxAmount: 1
+    weight: 0
+    guaranteed: 0
+    guaranteedChance: 0
+  - item: {fileID: 11400000, guid: 8441a38e65fc19541bd34bd451ce3b88, type: 2}
+    minAmount: 1
+    maxAmount: 1
+    weight: 0
+    guaranteed: 0
+    guaranteedChance: 0
+  - item: {fileID: 11400000, guid: f1abe3cd095b8ca4ab9457ad74bca5a2, type: 2}
+    minAmount: 1
+    maxAmount: 1
+    weight: 0
+    guaranteed: 0
+    guaranteedChance: 0
+  - item: {fileID: 11400000, guid: 88ada7caecda70d478f2bb5941b8d9d8, type: 2}
+    minAmount: 5
+    maxAmount: 10
+    weight: 0
+    guaranteed: 0
+    guaranteedChance: 0.5
+  - item: {fileID: 11400000, guid: edaaf39fb888c01469e33726d8a79dcc, type: 2}
+    minAmount: 1
+    maxAmount: 1
+    weight: 0
+    guaranteed: 0
+    guaranteedChance: 0
+  - item: {fileID: 11400000, guid: b7e503fb312b8804a974428aadd5ca3f, type: 2}
+    minAmount: 100
+    maxAmount: 100
+    weight: 0
+    guaranteed: 0
+    guaranteedChance: 0
+  - item: {fileID: 11400000, guid: 95a6c6af03325bc47bc4ef36334321d1, type: 2}
+    minAmount: 1
+    maxAmount: 1
+    weight: 0
+    guaranteed: 0
+    guaranteedChance: 0
+  - item: {fileID: 11400000, guid: 2872ae1a076ee5b4cba0bd75b2ef4f03, type: 2}
+    minAmount: 1
+    maxAmount: 1
+    weight: 0
+    guaranteed: 0
+    guaranteedChance: 0
+  - item: {fileID: 11400000, guid: d81614e343a042042967c0cf91fe510a, type: 2}
+    minAmount: 1
+    maxAmount: 1
+    weight: 0
+    guaranteed: 0
+    guaranteedChance: 0
+  - item: {fileID: 11400000, guid: 7fb2691fb78dbfc4fa4cc34c6ac3ff4a, type: 2}
+    minAmount: 1
+    maxAmount: 1
+    weight: 0
+    guaranteed: 0
+    guaranteedChance: 0
+  - item: {fileID: 11400000, guid: ac026da8070ebf7458453ff1d724b9b7, type: 2}
+    minAmount: 1
+    maxAmount: 1
+    weight: 0
+    guaranteed: 0
+    guaranteedChance: 0
+  - item: {fileID: 11400000, guid: 46a9aa82fd85eb24fa59439a45c08209, type: 2}
+    minAmount: 1
+    maxAmount: 1
+    weight: 0
+    guaranteed: 0
+    guaranteedChance: 0
+  - item: {fileID: 11400000, guid: 4566c5ec2417b79429d8fac61a06be60, type: 2}
+    minAmount: 1
+    maxAmount: 1
+    weight: 0
+    guaranteed: 0
+    guaranteedChance: 0
+  - item: {fileID: 11400000, guid: 56624b7dd965c9949b1be3a4301a1d58, type: 2}
+    minAmount: 1
+    maxAmount: 1
+    weight: 0
+    guaranteed: 0
+    guaranteedChance: 0
+  - item: {fileID: 11400000, guid: c38091d7eca951b468bf908c8f226a5f, type: 2}
+    minAmount: 1
+    maxAmount: 1
+    weight: 0
+    guaranteed: 0
+    guaranteedChance: 0
+  - item: {fileID: 11400000, guid: 7fb2691fb78dbfc4fa4cc34c6ac3ff4a, type: 2}
+    minAmount: 1
+    maxAmount: 1
+    weight: 0
+    guaranteed: 0
+    guaranteedChance: 0

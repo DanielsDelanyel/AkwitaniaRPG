@@ -52,6 +52,7 @@ public class PlayerSkills : MonoBehaviour
     {
         instance = this;
         statusEffects = GetComponent<StatusEffectController>();
+        if (GetComponent<PlayerPassives>() == null) gameObject.AddComponent<PlayerPassives>();
     }
 
     void OnEnable()
@@ -182,6 +183,9 @@ public class PlayerSkills : MonoBehaviour
             case SkillEffectType.Active:
                 success = CastActiveEffect(skill, stats);
                 break;
+            case SkillEffectType.Passive:
+                Debug.Log($"{skill.skillName} to umiejetnosc pasywna - dziala sama, nie trzeba jej rzucac.");
+                return false;
             default:
                 Debug.LogWarning($"Typ umiejetnosci {skill.effectType} nie jest jeszcze obslugiwany.");
                 break;
@@ -243,7 +247,11 @@ public class PlayerSkills : MonoBehaviour
         {
             desiredCount += Mathf.FloorToInt((vit + intel) / skill.statPointsPerExtraSummon);
         }
-        desiredCount = Mathf.Clamp(desiredCount, 0, skill.maxSummonCount);
+
+        // Ulepszenie z pasywnej (np. Koscana horda): dodatkowe slugi ponad limit + trucizna
+        SkillData horde = PlayerPassives.instance != null ? PlayerPassives.instance.GetUpgrade(skill, PassiveKind.ExtraSummons) : null;
+        int extra = horde != null ? Mathf.RoundToInt(horde.passiveValue) : 0;
+        desiredCount = Mathf.Clamp(desiredCount + extra, 0, skill.maxSummonCount + extra);
 
         int toSpawn = Mathf.Max(0, desiredCount - living.Count);
         if (toSpawn <= 0)
@@ -286,6 +294,18 @@ public class PlayerSkills : MonoBehaviour
             if (ai == null) ai = obj.AddComponent<SummonedCreatureAI>();
             ai.owner = transform;
             ai.attackDamage = creature.baseDmg;
+
+            if (horde != null && horde.passiveValue2 > 0f)
+            {
+                creature.onHitStatus = new OnHitStatusData
+                {
+                    chancePercent = 100f,
+                    statusType = StatusEffectType.Poison,
+                    tickDamage = Mathf.RoundToInt(horde.passiveValue2),
+                    tickInterval = 0.5f,
+                    duration = horde.passiveDuration > 0f ? horde.passiveDuration : 3f
+                };
+            }
 
             living.Add(creature);
         }
@@ -336,8 +356,22 @@ public class PlayerSkills : MonoBehaviour
 
         effect.Setup(finalDamage, finalDuration, skill.effectSpeed, angle);
 
+        // Ulepszenie z pasywnej (np. Podwojny mlyniec): drugi rzut po chwili, w ten sam kierunek
+        SkillData twice = PlayerPassives.instance != null ? PlayerPassives.instance.GetUpgrade(skill, PassiveKind.DoubleCast) : null;
+        if (twice != null) StartCoroutine(RecastLater(skill, finalDamage, finalDuration, angle, Mathf.Max(0.05f, twice.passiveValue)));
+
         Debug.Log($"{skill.skillName}: rzucono - obrazenia {finalDamage}, czas trwania {finalDuration:0.0}s.");
         return true;
+    }
+
+    private System.Collections.IEnumerator RecastLater(SkillData skill, int damage, float duration, float angle, float delay)
+    {
+        yield return new WaitForSeconds(delay);
+        if (skill.activeEffectPrefab == null) yield break;
+        GameObject obj = Instantiate(skill.activeEffectPrefab, transform.position, Quaternion.identity);
+        ActiveSkillEffect effect = obj.GetComponent<ActiveSkillEffect>();
+        if (effect != null) effect.Setup(damage, duration, skill.effectSpeed, angle);
+        else Destroy(obj);
     }
 
     // Kierunek rzutu w strone kursora - tak samo jak atak lukiem/rozdzka w PlayerCombat.

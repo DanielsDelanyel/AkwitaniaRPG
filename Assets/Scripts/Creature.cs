@@ -125,6 +125,9 @@ public class Creature : MonoBehaviour, IDamageable
         hitFlash = GetComponent<HitFlashController>();
     }
 
+    // Smierc DOWOLNEGO stworzenia (statyczne - nie trzeba sie podpinac pod kazde z osobna)
+    public static System.Action<Creature> OnAnyDeath;
+
     public void TakeDamage(int damage, bool isCrit, Vector2 hitDirection, HitFlashColor flashColor = HitFlashColor.Normal)
     {
         if (IsDead) return; // trup nie krwawi dwa razy
@@ -171,13 +174,16 @@ public class Creature : MonoBehaviour, IDamageable
 
         if (PlayerStats.instance != null)
         {
-            PlayerStats.instance.currentMoney += moneyReward;
+            PlayerStats.instance.AddLootMoney(moneyReward);
             PlayerStats.instance.AddExp(expReward);
         }
 
         // Zadania dowiaduja sie o zabiciu ZANIM obiekt zniknie -
         // menedzer potrzebuje jeszcze odczytac creatureName i UniqueId.
         QuestManager.ReportKill(this);
+
+        // Dla umiejetnosci gracza (np. Szal bitewny liczy zabicia)
+        if (OnAnyDeath != null) OnAnyDeath.Invoke(this);
 
         // WAZNE: lup wypada TERAZ, zanim obiekt zniknie
         if (onDeath != null) onDeath.Invoke(this);

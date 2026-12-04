@@ -22,6 +22,7 @@ GameObject:
   - component: {fileID: 6370204469526507660}
   - component: {fileID: 8909731077206410085}
   - component: {fileID: 1328595927171538962}
+  - component: {fileID: 4365157083806406660}
   m_Layer: 0
   m_Name: Elder_Ent
   m_TagString: Untagged
@@ -431,6 +432,36 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 813cbf480cba43540b5e3f89335b4925, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StatusEffectController
+--- !u!114 &4365157083806406660
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 638798355715307156}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7382c298ee96f4140891624cb17cb614, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossIntro
+  speakerName: Starszy Drzewiec
+  portrait: {fileID: 21300000, guid: d1eb703693638b14ba208129850fff93, type: 3}
+  lines:
+  - "St\xF3j... Ten las by\u0142 m\xF3j. Ka\u017Cdy korze\u0144, ka\u017Cdy li\u015B\u0107.
+    Teraz w moich s\u0142ojach p\u0142ynie co\u015B czarnego."
+  - "Baron wypi\u0142 z nas esencj\u0119 jak wino. Zostawi\u0142 tylko g\u0142\xF3d.
+    I b\xF3l... ogromny b\xF3l."
+  - "S\u0142ysz\u0119, jak bije twoje serce. Takie pe\u0142ne \u017Cycia. Oddaj mi
+    je, a mo\u017Ce przestanie bole\u0107."
+  - "Nie uciekaj, ma\u0142y. Korzenie i tak ci\u0119 dosi\u0119gn\u0105."
+  repeatLines:
+  - "Znowu ty... Druidka wci\u0105\u017C ci\u0119 odsy\u0142a z powrotem? Tym razem
+    zostaniesz w ziemi."
+  continueText: ...
+  fightText: "Uwolni\u0119 ci\u0119, stary."
+  triggerRadius: 5
+  seenFlag: 
+  pauseDuringIntro: []
 --- !u!1 &5358786232686980845
 GameObject:
   m_ObjectHideFlags: 0

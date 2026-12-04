@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9207cdff13e50ab458a4ddeef730bb63, type: 3}
+  m_Name: BoneHorde
+  m_EditorClassIdentifier: Assembly-CSharp::SkillData
+  skillId: BoneHorde
+  skillName: "Ko\u015bciana horda"
+  icon: {fileID: 0}
+  description: "Powstanie Szkielet\u00f3w przyzywa o 1 szkielet wi\u0119cej, a szkielety zatruwaj\u0105 wrog\u00f3w."
+  profession: 7
+  requiredSkills:
+  - {fileID: 11400000, guid: 04a2028e9cf46b5439af7468e8b2cda8, type: 2}
+  cost: 1
+  effectType: 1
+  manaCost: 0
+  manaCostPercent: 0
+  healthCostPercent: 0
+  cooldown: 0
+  summonPrefab: {fileID: 0}
+  baseSummonCount: 1
+  statPointsPerExtraSummon: 5
+  maxSummonCount: 8
+  summonHealthPercentPerVitality: 5
+  summonDamagePercentPerIntelligence: 5
+  activeEffectPrefab: {fileID: 0}
+  baseDamage: 5
+  damagePercentPerIntelligence: 3
+  damagePercentPerDexterity: 3
+  baseDuration: 3
+  durationPercentPerIntelligence: 2
+  durationPercentPerDexterity: 2
+  effectSpeed: 6
+  passiveKind: 5
+  passiveValue: 1
+  passiveValue2: 2
+  passiveDuration: 3
+  passiveMaxStacks: 1
+  upgradesSkill: {fileID: 11400000, guid: 04a2028e9cf46b5439af7468e8b2cda8, type: 2}

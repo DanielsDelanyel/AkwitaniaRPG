@@ -44,6 +44,14 @@ public static class MetaProgress
         public int lastLoreIndex = -1;
         public LastRunInfo lastRun = new LastRunInfo();
         public List<UpgradeLevel> upgrades = new List<UpgradeLevel>();
+        // Rekordy i liczniki (podsumowanie biegu, pozniej osiagniecia)
+        public int bestRooms;
+        public int bestLevel;
+        public int totalKills;
+        public int totalRoomsCleared;
+        public int totalEssenceEarned;
+        public int bossesKilled;
+        public int miniBossesKilled;
     }
 
     private static MetaData data;
@@ -199,6 +207,33 @@ public static class MetaProgress
     public static int RunsStarted { get { return Data.runsStarted; } }
     public static int Deaths { get { return Data.deaths; } }
     public static LastRunInfo LastRun { get { return Data.lastRun; } }
+    public static int BestRooms { get { return Data.bestRooms; } }
+    public static int BestLevel { get { return Data.bestLevel; } }
+    public static int TotalKills { get { return Data.totalKills; } }
+    public static int TotalRoomsCleared { get { return Data.totalRoomsCleared; } }
+    public static int TotalEssenceEarned { get { return Data.totalEssenceEarned; } }
+    public static int BossesKilled { get { return Data.bossesKilled; } }
+    public static int MiniBossesKilled { get { return Data.miniBossesKilled; } }
+
+    // Liczniki na cale zycie gry (pod przyszle osiagniecia). Zapis przy koncu biegu.
+    public static void CountBossKill(bool miniBoss)
+    {
+        if (miniBoss) Data.miniBossesKilled++; else Data.bossesKilled++;
+        Save();
+    }
+
+    // Zwraca true, gdy to nowy rekord komnat
+    public static bool RecordRunTotals(int rooms, int level, int kills, int essence)
+    {
+        bool newRecord = rooms > Data.bestRooms;
+        if (newRecord) Data.bestRooms = rooms;
+        if (level > Data.bestLevel) Data.bestLevel = level;
+        Data.totalKills += Mathf.Max(0, kills);
+        Data.totalRoomsCleared += Mathf.Max(0, rooms);
+        Data.totalEssenceEarned += Mathf.Max(0, essence);
+        Save();
+        return newRecord;
+    }
 
     public static int LastLoreIndex
     {

@@ -11,6 +11,26 @@ public enum SkillEffectType
     Active
 }
 
+// RODZAJ UMIEJETNOSCI PASYWNEJ (dziala sama, bez rzucania - patrz PlayerPassives).
+// Znaczenie pol Passive Value / Value 2 / Duration / Max Stacks zalezy od rodzaju:
+//   BattleFrenzy  (Szal bitewny):   Value = +% obrazen za stos, Duration = ile trwa, Max Stacks
+//   SecondWind    (Drugi oddech):   Value = prog zdrowia w %, Value 2 = ile % zdrowia leczy; raz na bieg
+//   DashCrit      (Cien po dashu):  Value = +% szansy na krytyk dla nastepnego ciosu, Duration = ile czeka
+//   GoldenTongue  (Zloty jezyk):    Value = +% zlota z wrogow, Value 2 = % taniej u handlarza
+//   ExtraSummons  (Koscana horda):  Value = ile dodatkowych slug, Value 2 = obrazenia trucizny (0 = bez),
+//                                   Duration = czas trucizny; Upgrades Skill = ktore przyzwanie ulepsza
+//   DoubleCast    (Podwojny mlyniec): Value = opoznienie drugiego rzutu w s; Upgrades Skill = ktora umiejetnosc
+public enum PassiveKind
+{
+    None,
+    BattleFrenzy,
+    SecondWind,
+    DashCrit,
+    GoldenTongue,
+    ExtraSummons,
+    DoubleCast
+}
+
 // POJEDYNCZY WEZEL W DRZEWKU UMIEJETNOSCI.
 // Dziala jak Quest/ItemData: jeden ScriptableObject na kazda umiejetnosc,
 // zarejestrowany w SkillDatabase.
@@ -114,6 +134,19 @@ public class SkillData : ScriptableObject
 
     [Tooltip("Predkosc lotu efektu. NIE zalezy od statystyk - czysto konfiguracyjne pole.")]
     public float effectSpeed = 6f;
+
+    // ===============================================================
+    // PASYWNA - pola uzywane tylko gdy effectType == Passive (opis w PassiveKind wyzej)
+    // ===============================================================
+    [Header("Pasywna (tylko SkillEffectType.Passive)")]
+    public PassiveKind passiveKind = PassiveKind.None;
+    public float passiveValue = 0f;
+    public float passiveValue2 = 0f;
+    public float passiveDuration = 0f;
+    [Min(1)] public int passiveMaxStacks = 1;
+    [Tooltip("Dla ulepszen (Koscana horda, Podwojny mlyniec): ktora umiejetnosc ulepsza. " +
+             "Wpisz ja tez w Required Skills, zeby wezel wisial za nia w drzewku.")]
+    public SkillData upgradesSkill;
 
     public string GetId()
     {

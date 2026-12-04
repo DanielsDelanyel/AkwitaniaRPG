@@ -77,7 +77,8 @@ public class DeathScreenUI : MonoBehaviour
     // dokladnie to, co bylo, a nie wlaczyc wszystkiego na raz.
     private bool[] hudPreviousStates;
 
-    public bool IsShowing { get { return deathRoot != null && deathRoot.activeSelf; } }
+    public bool IsShowing { get { return (deathRoot != null && deathRoot.activeSelf)
+                                         || (RunSummaryUI.instance != null && RunSummaryUI.instance.IsShowing); } }
 
     void Awake()
     {
@@ -179,10 +180,19 @@ public class DeathScreenUI : MonoBehaviour
         // 4. Dopiero teraz panel z wyborem
         yield return WaitUnscaled(panelDelay);
 
+        isBusy = false;
+
+        // Wyniszczenie: zamiast starego panelu - podsumowanie biegu z przyciskiem powrotu
+        if (GameSession.IsEndless)
+        {
+            RunSummaryUI summary = RunSummaryUI.GetOrCreate(transform);
+            summary.Show(RunTracker.instance != null ? RunTracker.instance.LastSummary : null,
+                         OnReviveClicked, OnMainMenuClicked);
+            yield break;
+        }
+
         UpdateTexts();
         if (deathPanel != null) deathPanel.SetActive(true);
-
-        isBusy = false;
     }
 
     private void UpdateTexts()
@@ -276,6 +286,7 @@ public class DeathScreenUI : MonoBehaviour
         isBusy = true;
 
         if (deathPanel != null) deathPanel.SetActive(false);
+        if (RunSummaryUI.instance != null) RunSummaryUI.instance.Hide();
 
         // Kara za smierc - czesc zlota zostaje na polu bitwy (w Wyniszczeniu i tak wszystko przepada)
         if (!GameSession.IsEndless) ApplyDeathPenalty();

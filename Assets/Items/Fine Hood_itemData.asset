@@ -12,8 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 926aaa2ab3fb832429d431f9ebb0117a, type: 3}
   m_Name: Fine Hood_itemData
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  itemId: Fine Hood_itemData
   itemName: "Porz\u0105dny kaptur"
-  icon: {fileID: -4141087876316161580, guid: ed3444f3e4d4d2145a3a60069651f95f, type: 3}
+  icon: {fileID: 6456988633735633821, guid: a0e84e24970fe0d4b923e98ff94bb6a1, type: 3}
   description: "Stworzony przez profesjonalist\xF3w dla profesjonalist\xF3w. Dobrze
     ukrywa..."
   itemType: 8
@@ -21,8 +22,24 @@ MonoBehaviour:
   itemPrefab: {fileID: 8992644449882156520, guid: 432c5f0e957d51b43b3a667be5c03aba, type: 3}
   isStackable: 0
   weight: 0.3
+  weaponReach: 0.85
+  weaponLength: 0.7
+  weaponWidth: 0.28
+  swingArc: 65
+  isStaff: 0
+  weaponVisualScale: 0.8
+  weaponSpriteAngle: -55
+  spellPrefab: {fileID: 0}
+  spellRange: 4.5
+  spellCooldown: 0.6
+  swingSounds: []
+  hitSounds: []
+  soundVolume: 0.8
+  pickupSounds: []
   price: 166
   healAmount: 0
+  healthRegenPerSecond: 0
+  manaRegenPerSecond: 0
   affinityBonus: 0
   damageBonus: 2
   magicDamageBonus: 0
@@ -33,3 +50,21 @@ MonoBehaviour:
   dexterityBonus: 6
   intellegenceBonus: 0
   charismaBonus: 0
+  damageBonusPercent:
+    useRandomRange: 0
+    fixedValue: 0
+    minValue: -10
+    maxValue: 40
+    roundToWhole: 0
+    hasRolled: 0
+    rolledValue: 0
+  randomBonuses: []
+  onHitStatus:
+    chancePercent: 0
+    statusType: 0
+    tickDamage: 2
+    tickInterval: 0.5
+    slowMultiplier: 0.5
+    duration: 3
+  pricePerDamagePercent: 0.5
+  pricePerRolledPoint: 3

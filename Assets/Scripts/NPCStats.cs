@@ -66,6 +66,9 @@ public class NPCStats : MonoBehaviour
     // ===============================================================
     [System.NonSerialized] private List<ItemData> rolledStock;
 
+    // Mnoznik cen kupna (np. handlarz w glebi biegu drozeje). Ustawia RunMerchantStock.
+    [System.NonSerialized] public float priceMultiplier = 1f;
+
     public List<ItemData> GetShopStock()
     {
         if (rolledStock != null) return rolledStock;

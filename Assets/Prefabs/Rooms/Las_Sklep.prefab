@@ -66,6 +66,7 @@ MonoBehaviour:
   - {fileID: 6977504641269997145}
   waves: []
   roomAggroRange: 25
+  addCorruption: 1
 --- !u!1 &1974324778403476036
 GameObject:
   m_ObjectHideFlags: 0
@@ -16660,6 +16661,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: ShopKeeper
       objectReference: {fileID: 0}
+    - target: {fileID: 4794935921126566060, guid: e5318306ca738b743b1d789d6dec753c, type: 3}
+      propertyPath: shopItems.Array.size
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7308530990604706013, guid: e5318306ca738b743b1d789d6dec753c, type: 3}
       propertyPath: dialogueBubble
       value: 
@@ -16671,10 +16676,39 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3531265321072861147, guid: e5318306ca738b743b1d789d6dec753c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4318297662930310904}
   m_SourcePrefab: {fileID: 100100000, guid: e5318306ca738b743b1d789d6dec753c, type: 3}
 --- !u!4 &2818279955331950956 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2461193991573743024, guid: e5318306ca738b743b1d789d6dec753c, type: 3}
   m_PrefabInstance: {fileID: 377000868118924508}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &3763587977872806663 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3531265321072861147, guid: e5318306ca738b743b1d789d6dec753c, type: 3}
+  m_PrefabInstance: {fileID: 377000868118924508}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4318297662930310904
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3763587977872806663}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ad41ba92b4911a488264f321098099b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RunMerchantStock
+  stockTable: {fileID: 11400000, guid: 7b176d955de8e5841b26b8258648868d, type: 2}
+  stockCount: {x: 5, y: 8}
+  alwaysInStock:
+  - {fileID: 11400000, guid: 9519be2c317aa6749bc0a80f5e9cc328, type: 2}
+  - {fileID: 11400000, guid: 07132ce438ff896439b9be96f8306a3d, type: 2}
+  - {fileID: 11400000, guid: b7e503fb312b8804a974428aadd5ca3f, type: 2}
+  extraRarityBoost: 0.3
+  pricePerRoom: 0.03
+  pricePerLoop: 0.3

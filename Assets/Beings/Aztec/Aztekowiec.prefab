@@ -20,6 +20,7 @@ GameObject:
   - component: {fileID: 5451830183666264624}
   - component: {fileID: 6091265567012096651}
   - component: {fileID: 2355993869891757854}
+  - component: {fileID: -1759553664700575301}
   m_Layer: 0
   m_Name: Aztekowiec
   m_TagString: Untagged
@@ -206,6 +207,7 @@ MonoBehaviour:
     duration: 3
   destroyOnDeath: 0
   destroyDelay: 0
+  rememberDeath: 0
 --- !u!114 &414335036734571127
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -361,6 +363,37 @@ MonoBehaviour:
   infoRoot: {fileID: 4021625870449019210}
   nameLevelText: {fileID: 1019593404152394075}
   healthFillBar: {fileID: 4482001914306207991}
+--- !u!114 &-1759553664700575301
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5941811215925793990}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7382c298ee96f4140891624cb17cb614, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossIntro
+  speakerName: Khaz'ka
+  portrait: {fileID: 21300000, guid: 6c669c95c66d08742a13f6c016287970, type: 3}
+  lines:
+  - "A wi\u0119c to ty oczyszczasz moje bestie. Czu\u0142em ka\u017Cd\u0105 z nich,
+    kiedy gas\u0142a."
+  - "Baron obieca\u0142 mi ten las, gdy wyssie z niego ostatni\u0105 kropl\u0119
+    esencji. Zosta\u0142o ju\u017C niewiele."
+  - "Moi ludzie my\u015Bl\u0105, \u017Ce s\u0142u\u017C\u0105 za z\u0142oto. Ja s\u0142u\u017C\u0119,
+    bo widzia\u0142em, co baron potrafi zrobi\u0107 z sercem krainy."
+  - "Od\u0142\xF3\u017C bro\u0144, a dam ci szybk\u0105 \u015Bmier\u0107. Nie od\u0142o\u017Cysz?
+    Tak my\u015Bla\u0142em."
+  repeatLines:
+  - "Wr\xF3ci\u0142e\u015B. Druidka zn\xF3w posk\u0142ada\u0142a ci\u0119 do kupy?
+    Ciekawe, ile razy jeszcze zd\u0105\u017Cy."
+  continueText: ...
+  fightText: "Las nie jest na sprzeda\u017C."
+  triggerRadius: 5
+  seenFlag: 
+  pauseDuringIntro: []
 --- !u!1001 &2051938012570861289
 PrefabInstance:
   m_ObjectHideFlags: 0

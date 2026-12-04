@@ -77,7 +77,7 @@ public class CreatureLoot : MonoBehaviour
                                     Mathf.Max(bonusMoneyMin, bonusMoneyMax) + 1);
             if (gold > 0)
             {
-                PlayerStats.instance.currentMoney += gold;
+                PlayerStats.instance.AddLootMoney(gold);
                 if (InventoryUI.instance != null) InventoryUI.instance.UpdatePlayerInfoUI();
             }
         }

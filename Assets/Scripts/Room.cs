@@ -51,6 +51,9 @@ public class Room : MonoBehaviour
     [Tooltip("Zasieg, z jakiego wrogowie w komnacie zauwazaja gracza (nadpisuje ustawienia AI).")]
     public float roomAggroRange = 25f;
 
+    [Tooltip("Czarno-zielone czasteczki skazenia barona na kazdym wrogu komnaty (CorruptionAura).")]
+    public bool addCorruption = true;
+
     public bool IsCleared { get; private set; }
     public System.Action<Room> onCleared;
 
@@ -151,7 +154,36 @@ public class Room : MonoBehaviour
             bandit.deaggroRange = Mathf.Max(bandit.deaggroRange, roomAggroRange * 2f);
         }
 
+        ArcherAI archer = go.GetComponent<ArcherAI>();
+        if (archer != null)
+        {
+            archer.aggroRange = Mathf.Max(archer.aggroRange, roomAggroRange);
+            archer.deaggroRange = Mathf.Max(archer.deaggroRange, roomAggroRange * 2f);
+        }
+
+        BossController boss = go.GetComponent<BossController>();
+        if (boss != null)
+        {
+            boss.aggroRange = Mathf.Max(boss.aggroRange, roomAggroRange);
+            boss.deaggroRange = Mathf.Max(boss.deaggroRange, roomAggroRange * 2f);
+        }
+
+        // Nowe AI (wilk, leprekaun, osy, drzewiec...) - wspolny interfejs
+        foreach (IRoomEnemy e in go.GetComponents<IRoomEnemy>())
+            e.EnterRoomMode(roomAggroRange);
+
+        // Skazenie barona: odroznia wrogow Wyniszczenia od wersji fabularnych
+        if (addCorruption && go.GetComponent<CorruptionAura>() == null) go.AddComponent<CorruptionAura>();
+
+        // Licznik zabitych do podsumowania biegu
+        c.onDeath += OnEnemyDied;
+
         alive.Add(c);
+    }
+
+    private void OnEnemyDied(Creature c)
+    {
+        if (RunTracker.instance != null) RunTracker.instance.RegisterKill(c);
     }
 
     private void Clear()

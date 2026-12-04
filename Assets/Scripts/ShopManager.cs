@@ -306,10 +306,11 @@ public class ShopManager : MonoBehaviour
     private int GetBuyPrice(ItemData item)
     {
         if (item == null) return 1;
-        float discount = PlayerStats.instance != null ? PlayerStats.instance.discount : 0f;
+        float discount = PlayerStats.instance != null ? PlayerStats.instance.discount + PlayerStats.instance.bonusDiscount : 0f;
         // GetEffectivePrice() uwzglednia jakosc TEGO egzemplarza,
         // wiec miecz z +39% kosztuje wiecej niz zwykly.
-        int finalPrice = Mathf.RoundToInt(item.GetEffectivePrice() * (1f - discount));
+        float merchantMul = currentMerchant != null ? currentMerchant.priceMultiplier : 1f;
+        int finalPrice = Mathf.RoundToInt(item.GetEffectivePrice() * merchantMul * (1f - discount));
         return Mathf.Max(1, finalPrice);
     }
 

@@ -35,7 +35,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.2, y: 1.2, z: 1}
+  m_LocalScale: {x: 1.1, y: 1.1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 4014776602276441377}
@@ -140,6 +140,7 @@ MonoBehaviour:
     duration: 3
   destroyOnDeath: 1
   destroyDelay: 0
+  rememberDeath: 0
 --- !u!114 &2577388107328883692
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -152,14 +153,35 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1db142aee818eee45932545fff87be21, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CreatureAI
+  aggroRange: 7
+  deaggroRange: 14
+  loseAggroTime: 3
+  wanderSpeed: 1.5
+  wanderRadius: 3
+  wanderPause: {x: 1.5, y: 4}
+  damageMultiplier: 1
+  avoidProbe: 0.45
+  detourCommitTime: 0.5
+  spriteRenderer: {fileID: 0}
+  spriteFacesRight: 1
+  flipSprite: 1
+  telegraphColor: {r: 1, g: 0.45, b: 0.35, a: 1}
+  attackSounds: []
+  telegraphSounds: []
+  soundVolume: 0.7
   walkSpeed: 1.4
-  minWanderTime: 1
-  maxWanderTime: 3
-  minIdleTime: 2
-  maxIdleTime: 5
   runSpeed: 5
   prepTime: 2
   attackDamage: 15
+  chargeRange: 7
+  minChargeDistance: 2.2
+  overshoot: 2.5
+  aimLead: 0.25
+  hitRadius: 0.9
+  recoverTime: 1.2
+  dazeTime: 1.8
+  dazedColor: {r: 0.65, g: 0.7, b: 1, a: 1}
+  chargeCooldown: {x: 0.4, y: 1.2}
 --- !u!50 &5796472643892701609
 Rigidbody2D:
   serializedVersion: 5

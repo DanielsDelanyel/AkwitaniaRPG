@@ -72,17 +72,19 @@ MonoBehaviour:
       count: 3
     - enemyPrefab: {fileID: 5718671199705022294, guid: 4205226bf6be69c45b4669e0f94271bd, type: 3}
       count: 2
+    - enemyPrefab: {fileID: 5718671199705022294, guid: 893ccd3626062e8468a85daa85d35ce1, type: 3}
+      count: 1
+    - enemyPrefab: {fileID: 5718671199705022294, guid: be46d8e7136dacf458c142690d702f6c, type: 3}
+      count: 1
     delay: 2
   - enemies:
+    - enemyPrefab: {fileID: 5718671199705022294, guid: 3110853cdced5e54dafdd2da28faa99c, type: 3}
+      count: 8
     - enemyPrefab: {fileID: 5718671199705022294, guid: 4205226bf6be69c45b4669e0f94271bd, type: 3}
       count: 3
-    - enemyPrefab: {fileID: 5718671199705022294, guid: 4205226bf6be69c45b4669e0f94271bd, type: 3}
-      count: 2
-    - enemyPrefab: {fileID: 5718671199705022294, guid: 4205226bf6be69c45b4669e0f94271bd, type: 3}
-      count: 3
-    delay: 3
+    delay: 6
   - enemies:
-    - enemyPrefab: {fileID: 5718671199705022294, guid: 4205226bf6be69c45b4669e0f94271bd, type: 3}
+    - enemyPrefab: {fileID: 5718671199705022294, guid: 893ccd3626062e8468a85daa85d35ce1, type: 3}
       count: 3
     - enemyPrefab: {fileID: 5718671199705022294, guid: 4205226bf6be69c45b4669e0f94271bd, type: 3}
       count: 2
@@ -90,6 +92,8 @@ MonoBehaviour:
       count: 2
     - enemyPrefab: {fileID: 5718671199705022294, guid: 4205226bf6be69c45b4669e0f94271bd, type: 3}
       count: 2
+    - enemyPrefab: {fileID: 5718671199705022294, guid: be46d8e7136dacf458c142690d702f6c, type: 3}
+      count: 1
     delay: 4
   roomAggroRange: 25
 --- !u!1 &781654499470372474

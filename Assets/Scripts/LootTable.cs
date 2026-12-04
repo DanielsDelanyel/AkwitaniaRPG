@@ -55,7 +55,18 @@ public class LootTable : ScriptableObject
     [Header("Zawartosc")]
     public LootEntry[] entries;
 
+    // Zwykle losowanie. W biegu Wyniszczenia samo bierze glebokosc z RunManagera:
+    // im dalej, tym czesciej wypadaja rzadsze przedmioty (skrzynie, lup z wrogow, nagrody).
     public List<LootResult> Roll()
+    {
+        if (GameSession.IsEndless && RunManager.instance != null)
+            return Roll(RunManager.instance.RarityBoost(), RunManager.instance.MaxRarity());
+        return Roll(0f, ItemRarity.Legendary);
+    }
+
+    // rarityBoost: 0 = wagi jak w tabeli. 1 = Rzadkie x2, Epickie x4, Legendarne x8.
+    // maxRarity: rzadsze przedmioty w ogole nie wypadaja (np. legendy dopiero po minibossie).
+    public List<LootResult> Roll(float rarityBoost, ItemRarity maxRarity)
     {
         List<LootResult> results = new List<LootResult>();
         if (entries == null || entries.Length == 0) return results;
@@ -84,7 +95,7 @@ public class LootTable : ScriptableObject
         {
             if (randomPool.Count == 0) break;
 
-            LootEntry picked = PickWeighted(randomPool);
+            LootEntry picked = PickWeighted(randomPool, rarityBoost, maxRarity);
             if (picked == null) continue; // trafil sie "pusty los"
 
             results.Add(new LootResult(picked.item, RollAmount(picked)));
@@ -96,6 +107,14 @@ public class LootTable : ScriptableObject
         return results;
     }
 
+    // Waga z tabeli x premia za rzadkosc: (1 + boost) do potegi "stopnia" rzadkosci
+    public static float EffectiveWeight(LootEntry e, float rarityBoost, ItemRarity maxRarity)
+    {
+        if (e == null || e.item == null) return 0f;
+        if (e.item.rarity > maxRarity) return 0f;
+        return Mathf.Max(0f, e.weight) * Mathf.Pow(1f + Mathf.Max(0f, rarityBoost), (int)e.item.rarity);
+    }
+
     private int RollAmount(LootEntry entry)
     {
         int min = Mathf.Max(1, Mathf.Min(entry.minAmount, entry.maxAmount));
@@ -103,17 +122,19 @@ public class LootTable : ScriptableObject
         return Random.Range(min, max + 1);
     }
 
-    private LootEntry PickWeighted(List<LootEntry> pool)
+    private LootEntry PickWeighted(List<LootEntry> pool, float rarityBoost, ItemRarity maxRarity)
     {
         float total = emptyWeight;
-        foreach (LootEntry e in pool) total += Mathf.Max(0f, e.weight);
+        foreach (LootEntry e in pool) total += EffectiveWeight(e, rarityBoost, maxRarity);
         if (total <= 0f) return null;
 
         float roll = Random.Range(0f, total);
 
         foreach (LootEntry e in pool)
         {
-            roll -= Mathf.Max(0f, e.weight);
+            float w = EffectiveWeight(e, rarityBoost, maxRarity);
+            if (w <= 0f) continue;
+            roll -= w;
             if (roll <= 0f) return e;
         }
 

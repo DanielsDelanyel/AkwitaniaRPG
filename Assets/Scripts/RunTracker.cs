@@ -6,7 +6,7 @@ using UnityEngine;
 //   ekwipunek startowy, bez umiejetnosci) - wolane przez RunStartGate w obozie.
 // - Smierc: zapis do MetaProgress (Lassi skomentuje ja w obozie).
 // - ResetForCamp(): po smierci postac wraca do ogniska czysta i zdrowa
-//   (wola to DeathScreenUI w trybie Endless).
+//   (wola to DeathScreenUI w trybie Endless, po ekranie podsumowania RunSummaryUI).
 //
 // Ustawienie: dodaj do obiektu z menedzerami w scenie Bootstrap.
 // W trybie fabularnym nic nie robi.
@@ -25,6 +25,25 @@ public class RunTracker : MonoBehaviour
     public int roomsCleared;
     [Tooltip("Ile okruchow esencji zdobyto w tym biegu (do podsumowania).")]
     public int essenceEarned;
+    [Tooltip("Ilu wrogow zabito w tym biegu (licza komnaty).")]
+    public int kills;
+
+    [Header("Tempo poziomow w biegu (tylko Wyniszczenie)")]
+    [Tooltip("Ile EXP do 2. poziomu na starcie biegu.")]
+    public int runFirstLevelExp = 80;
+    [Tooltip("O ile rosnie wymagany EXP z kazdym poziomem (1.15 = +15%).")]
+    public float runLevelScaling = 1.15f;
+    [Tooltip("Co ile poziomow punkt umiejetnosci (1 = na kazdym).")]
+    public int runLevelsPerSkillPoint = 1;
+
+    // Kto ostatnio zranil gracza (do komentarza Lassi i podsumowania)
+    public string lastAttacker = "";
+
+    // Dane do ekranu podsumowania - zapamietane w chwili smierci, zanim postac zostanie zresetowana
+    public RunSummaryData LastSummary { get; private set; }
+
+    private float runStartTime;
+    public float RunSeconds { get { return Mathf.Max(0f, Time.time - runStartTime); } }
 
     [Header("Stale ulepszenia")]
     [Tooltip("Ten sam plik z ulepszeniami co u handlarza w obozie (CampMerchantData). " +
@@ -73,6 +92,9 @@ public class RunTracker : MonoBehaviour
     {
         roomsCleared = 0;
         essenceEarned = 0;
+        kills = 0;
+        lastAttacker = "";
+        runStartTime = Time.time;
         recorded = false;
         ResetCharacter(true);
         MetaProgress.RecordRunStarted();
@@ -82,6 +104,8 @@ public class RunTracker : MonoBehaviour
     public void ResetForCamp()
     {
         roomsCleared = 0;
+        kills = 0;
+        lastAttacker = "";
         ResetCharacter(false);
     }
 
@@ -91,10 +115,41 @@ public class RunTracker : MonoBehaviour
         recorded = true;
 
         PlayerStats p = PlayerStats.instance;
-        MetaProgress.RecordRunEnd(true,
-            p != null ? p.level : 1,
-            p != null ? p.currentProfession : CharacterClass.Traveler,
-            roomsCleared, "");
+        int level = p != null ? p.level : 1;
+        CharacterClass cls = p != null ? p.currentProfession : CharacterClass.Traveler;
+
+        int previousBest = MetaProgress.BestRooms;
+        bool newRecord = MetaProgress.RecordRunTotals(roomsCleared, level, kills, essenceEarned);
+
+        LastSummary = new RunSummaryData
+        {
+            rooms = roomsCleared,
+            kills = kills,
+            level = level,
+            profession = cls,
+            essenceEarned = essenceEarned,
+            essenceTotal = MetaProgress.PermanentCurrency,
+            seconds = Mathf.Max(0f, Time.time - runStartTime),
+            killer = lastAttacker,
+            newRecord = newRecord && previousBest > 0,
+            bestRooms = MetaProgress.BestRooms,
+            runNumber = MetaProgress.RunsStarted
+        };
+
+        MetaProgress.RecordRunEnd(true, level, cls, roomsCleared, lastAttacker);
+    }
+
+    // Wolane przez Room, gdy padnie wrog z komnaty
+    public void RegisterKill(Creature c)
+    {
+        kills++;
+    }
+
+    // Wrogowie wolaja to przy trafieniu gracza: "zabil cie ..." w podsumowaniu
+    public static void NoteAttacker(Creature c)
+    {
+        if (instance == null || c == null) return;
+        instance.lastAttacker = c.creatureName;
     }
 
     // ===============================================================
@@ -118,6 +173,15 @@ public class RunTracker : MonoBehaviour
 
         p.level = snapLevel; p.currentExp = snapExp; p.expToNextLevel = snapExpToNext;
         p.attributePoints = snapPoints; p.currentMoney = snapMoney;
+
+        // Tempo poziomow pod bieg ok. 15 min: szybsze awanse, punkt umiejetnosci co poziom
+        if (GameSession.IsEndless)
+        {
+            if (runFirstLevelExp > 0) p.expToNextLevel = runFirstLevelExp;
+            if (runLevelScaling > 1f) p.levelScaling = runLevelScaling;
+            if (PlayerSkills.instance != null && runLevelsPerSkillPoint > 0)
+                PlayerSkills.instance.levelsPerSkillPoint = runLevelsPerSkillPoint;
+        }
         p.baseSTR = snapSTR; p.baseWIT = snapWIT; p.baseINT = snapINT; p.baseZR = snapZR; p.baseCHAR = snapCHAR;
 
         if (PlayerSkills.instance != null) PlayerSkills.instance.ClearAll();
@@ -190,4 +254,20 @@ public class RunTracker : MonoBehaviour
         foreach (ItemData item in startingItems)
             if (item != null) inv.Add(ItemFactory.Create(item), 1);
     }
+}
+
+// Dane jednego biegu do ekranu podsumowania (RunSummaryUI)
+public class RunSummaryData
+{
+    public int rooms;
+    public int kills;
+    public int level;
+    public CharacterClass profession;
+    public int essenceEarned;
+    public int essenceTotal;
+    public float seconds;
+    public string killer;
+    public bool newRecord;
+    public int bestRooms;
+    public int runNumber;
 }

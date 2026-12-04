@@ -1,325 +1,214 @@
 using UnityEngine;
 
-[RequireComponent(typeof(Rigidbody2D))]
-[RequireComponent(typeof(Creature))]
-public class CreatureAI : MonoBehaviour
+// DZIK (wersja 2, 2026-12-03) - madrzejszy niz "stoj, szarzuj w punkt, stoj".
+//
+// W walce:
+// 1. PODCHODZI do gracza (a jesli gracz jest za blisko - odskakuje, zeby miec rozbieg).
+// 2. ZAPOWIADA szarze: staje, grzebie racica i czerwienieje (prepTime) - czas na unik.
+// 3. SZARZUJE w ustalonym kierunku (celuje tam, dokad gracz biegnie) i PRZEBIEGA dalej,
+//    zamiast stawac w miejscu, gdzie gracz byl. Trafia raz na szarze.
+// 4. Gdy wbije sie w sciane albo drzewo - jest OGLUSZONY (dazeTime) i latwo go bic.
+// 5. Po szarzy naprawde ODPOCZYWA (recoverTime) - to okno na kontre.
+//
+// Pola i parametry Animatora jak wczesniej (MoveX, MoveY, Speed, Attack), wiec prefab Boar dziala bez zmian.
+// Nowe opcjonalne parametry Animatora: "Prep" (trigger zapowiedzi), "Dazed" (bool).
+public class CreatureAI : EnemyBrain
 {
-    [Header("Ruch i Wedrowanie")]
+    [Header("Ruch")]
+    [Tooltip("Predkosc chodu (podchodzenie do gracza).")]
     public float walkSpeed = 2f;
-    public float minWanderTime = 1f;
-    public float maxWanderTime = 3f;
-    public float minIdleTime = 2f;
-    public float maxIdleTime = 5f;
 
-    [Header("Walka (Szarza)")]
-    public float runSpeed = 6f;       // Predkosc biegu
-    public float prepTime = 0.5f;     // Czas "ladowania" ataku
-    public int attackDamage = 15;     // Obrazenia z szarzy
+    [Header("Szarza")]
+    public float runSpeed = 7f;
+    [Tooltip("Zapowiedz szarzy - stoi, grzebie racica i czerwienieje.")]
+    public float prepTime = 0.7f;
+    public int attackDamage = 15;
+    [Tooltip("Z jakiej odleglosci zaczyna szarze.")]
+    public float chargeRange = 7f;
+    [Tooltip("Gdy gracz jest blizej - dzik najpierw odskakuje, zeby wziac rozbieg.")]
+    public float minChargeDistance = 2.2f;
+    [Tooltip("O ile przebiega dalej za punktem, w ktory celowal.")]
+    public float overshoot = 2.5f;
+    [Tooltip("Jak bardzo celuje tam, dokad gracz biegnie (sekundy wyprzedzenia). 0 = w obecna pozycje.")]
+    public float aimLead = 0.25f;
+    [Tooltip("Promien trafienia w trakcie szarzy.")]
+    public float hitRadius = 0.9f;
 
-    // ===============================================================
-    // NOWE: AGRO I GUBIENIE AGRO
-    // Dzik, ktory sie rozwscieczyl, zglasza sie do CombatTracker (blokuje
-    // wchodzenie do budynkow, tak jak BanditAI/ArcherAI). Gdy gracz ucieknie
-    // dalej niz deaggroRange i utrzyma ten dystans przez loseAggroTime sekund,
-    // dzik daje sobie spokoj: wypisuje sie z CombatTracker i - jesli z natury
-    // byl Neutral/Peaceful - wraca do swojego pierwotnego nastawienia
-    // (mozna go potem sprowokowac ponownie).
-    // ===============================================================
-    [Header("Agro")]
-    [Tooltip("Tylko dla stworzen Z NATURY agresywnych: z jakiej odleglosci zauwazaja " +
-             "gracza i zaczynaja atak. Sprowokowany (uderzony) Neutral atakuje zawsze, " +
-             "bez wzgledu na odleglosc.")]
-    public float aggroRange = 6f;
+    [Header("Po szarzy")]
+    [Tooltip("Odpoczynek po szarzy - okno na kontre gracza.")]
+    public float recoverTime = 1.2f;
+    [Tooltip("Ogluszenie po uderzeniu w sciane.")]
+    public float dazeTime = 1.8f;
+    public Color dazedColor = new Color(0.65f, 0.7f, 1f, 1f);
+    [Tooltip("Losowa przerwa miedzy szarzami (min, max).")]
+    public Vector2 chargeCooldown = new Vector2(0.4f, 1.2f);
 
-    [Tooltip("Gdy gracz jest dalej niz tyle, dzik zaczyna 'tracic zainteresowanie'.")]
-    public float deaggroRange = 12f;
+    private enum State { Approach, BackOff, Prep, Charge, Recover, Dazed }
+    private State state;
+    private float timer;
+    private float cooldown;
+    private Vector2 chargeDir;
+    private float chargeLeft;
+    private bool hitThisCharge;
 
-    [Tooltip("Ile sekund gracz musi pozostac poza deaggroRange, zeby dzik odpuscil. " +
-             "Chroni przed natychmiastowym 'wybaczeniem' np. po strzale z daleka.")]
-    public float loseAggroTime = 3f;
-
-    private Disposition originalDisposition;
-    private bool isEngaged;          // Czy aktywnie walczy z graczem (zgloszony w CombatTracker)
-    private float outOfRangeTimer;   // Jak dlugo gracz jest juz poza deaggroRange
-
-    private Rigidbody2D rb;
-    private Animator anim;
-    private Creature creature;
-    private Transform player;
-
-    // NOWE: statusy (Slow/Stun) - opcjonalne, moze nie byc podpiete na starszych
-    // prefabach. Ogluszenie zamraza cala logike ponizej, spowolnienie mnozy predkosc.
-    private StatusEffectController statusEffects;
-
-    private enum State { Idle, Wander, PrepCharge, Charging }
-    private State currentState;
-
-    private float stateTimer;
-    private Vector2 moveDirection;
-    private Vector2 chargeTarget;
-    private Vector2 lastFacingDirection = Vector2.down; // Domyslnie patrzy w dol
-
-    void Start()
+    protected override void Awake()
     {
-        rb = GetComponent<Rigidbody2D>();
-        anim = GetComponent<Animator>();
-        creature = GetComponent<Creature>();
-        statusEffects = GetComponent<StatusEffectController>();
-
-        // Zapamietujemy, jakie stworzenie bylo "z natury" - do tego wraca po zgubieniu agro
-        originalDisposition = creature.disposition;
-
-        FindPlayer();
-
-        SetIdle();
+        base.Awake();
+        wanderSpeed = walkSpeed * 0.8f;
     }
 
-    private void FindPlayer()
+    protected override void OnInit()
     {
-        // Szukamy gracza na mapie (Upewnij sie, ze Twoj gracz ma Tag "Player"!)
-        if (PlayerStats.instance != null) { player = PlayerStats.instance.transform; return; }
-
-        GameObject p = GameObject.FindGameObjectWithTag("Player");
-        if (p != null) player = p.transform;
+        state = State.Approach;
     }
 
-    void Update()
+    protected override void OnDisengage()
     {
-        // Jesli nie zyje, zatrzymujemy logike (i od razu konczymy "walke" -
-        // przy destroyDelay > 0 obiekt jeszcze chwile istnieje)
-        if (creature.IsDead || creature.currentHealth <= 0)
+        state = State.Approach;
+        AnimBool("Dazed", false);
+    }
+
+    protected override void Think(float dt)
+    {
+        timer -= dt;
+        cooldown -= dt;
+        Vector2 to = ToPlayer;
+        float d = to.magnitude;
+
+        switch (state)
         {
-            SetEngaged(false);
-            return;
-        }
-
-        if (player == null) FindPlayer();
-        if (player == null) return;
-
-        // Agro liczymy NAWET w trakcie ogluszenia - ogluszony dzik dalej
-        // "walczy" (drzwi zostaja zablokowane), ale moze tez zgubic gracza.
-        UpdateAggro();
-
-        // Ogluszony - zamrazamy CALA logike (w tym timery), zeby po ockniciu
-        // sie stworzenie doladowalo dokladnie tam, gdzie je przerwano.
-        if (statusEffects != null && statusEffects.IsStunned) return;
-
-        // Jesli walczy z graczem, a sobie tylko spacerowal -> zaczyna atak!
-        if (isEngaged && (currentState == State.Idle || currentState == State.Wander))
-        {
-            StartPrepCharge();
-        }
-
-        stateTimer -= Time.deltaTime;
-
-        switch (currentState)
-        {
-            case State.Idle:
-                if (stateTimer <= 0) SetWander();
-                break;
-            case State.Wander:
-                if (stateTimer <= 0) SetIdle();
-                break;
-            case State.PrepCharge:
-                // W trakcie ladowania odwraca sie w strone gracza
-                UpdateFacingDirection(player.position - transform.position);
-                if (stateTimer <= 0) StartCharge();
-                break;
-            case State.Charging:
-                // Konczy szarze, gdy dobiegnie do celu LUB jesli minie czas zabezpieczajacy (np. zablokuje sie o drzewo)
-                if (Vector2.Distance(transform.position, chargeTarget) < 0.2f || stateTimer <= 0)
+            case State.Approach:
+                Face(to);
+                if (cooldown <= 0f && d <= chargeRange)
                 {
-                    anim.SetTrigger("Attack"); // Animacja ataku w powietrze
-                    SetIdle();
-                    stateTimer = 1.5f; // Chwila oddechu przed kolejna szarza
+                    if (d < minChargeDistance) { state = State.BackOff; timer = 0.45f; break; }
+                    StartPrep();
+                    break;
+                }
+                // Za daleko albo jeszcze odpoczywa: podchodzi, ale trzyma lekki dystans
+                if (d > minChargeDistance + 0.5f)
+                {
+                    DesiredVelocity = Steer(to) * walkSpeed;
+                    AnimSpeedParam = 1f;
+                }
+                else
+                {
+                    DesiredVelocity = Vector2.zero;
+                    AnimSpeedParam = 0f;
                 }
                 break;
-        }
 
-        UpdateAnimator();
-    }
+            case State.BackOff:
+                // Odskok tylem, zeby wziac rozbieg
+                Face(to);
+                DesiredVelocity = -to.normalized * walkSpeed * 1.6f;
+                AnimSpeedParam = 1f;
+                if (timer <= 0f || IsBlocked(-to, 0.3f)) StartPrep();
+                break;
 
-    void FixedUpdate()
-    {
-        if (statusEffects != null && statusEffects.IsStunned) return;
+            case State.Prep:
+                // Stoi i patrzy na gracza - kierunek ustala dopiero na koncu zapowiedzi
+                DesiredVelocity = Vector2.zero;
+                AnimSpeedParam = 0f;
+                Face(to);
+                if (timer <= 0f) StartCharge();
+                break;
 
-        float slowMul = statusEffects != null ? statusEffects.MoveSpeedMultiplier : 1f;
+            case State.Charge:
+                DesiredVelocity = chargeDir * runSpeed;
+                AnimSpeedParam = 2f;
+                Face(chargeDir);
+                chargeLeft -= runSpeed * dt;
 
-        if (currentState == State.Wander)
-        {
-            rb.MovePosition(rb.position + moveDirection * walkSpeed * slowMul * Time.fixedDeltaTime);
-        }
-        else if (currentState == State.Charging)
-        {
-            Vector2 chargeDir = (chargeTarget - rb.position).normalized;
-            rb.MovePosition(rb.position + chargeDir * runSpeed * slowMul * Time.fixedDeltaTime);
-        }
-    }
+                if (!hitThisCharge && TryHitPlayer(Scaled(attackDamage), hitRadius, Pos))
+                {
+                    hitThisCharge = true;
+                    AnimTrigger("Attack");
+                    Play(attackSounds);
+                }
 
-    // ===============================================================
-    // AGRO
-    // ===============================================================
-    private void UpdateAggro()
-    {
-        float distance = Vector2.Distance(transform.position, player.position);
+                if (IsBlocked(chargeDir, 0.25f)) { StartDazed(); break; }
+                if (chargeLeft <= 0f || timer <= 0f) StartRecover(recoverTime);
+                break;
 
-        if (!isEngaged)
-        {
-            if (creature.disposition != Disposition.Aggressive) return;
+            case State.Recover:
+                DesiredVelocity = Vector2.zero;
+                AnimSpeedParam = 0f;
+                if (timer <= 0f) EndRecover();
+                break;
 
-            // Sprowokowany (z natury nie byl agresywny) -> atakuje od razu.
-            // Z natury agresywny -> dopiero gdy gracz podejdzie w aggroRange.
-            bool provoked = originalDisposition != Disposition.Aggressive;
-            if (provoked || distance <= aggroRange)
-            {
-                SetEngaged(true);
-                outOfRangeTimer = 0f;
-            }
-            return;
-        }
-
-        // Walczy - sprawdzamy, czy gracz nie uciekl wystarczajaco daleko
-        if (distance > deaggroRange)
-        {
-            outOfRangeTimer += Time.deltaTime;
-            if (outOfRangeTimer >= loseAggroTime) LoseAggro();
-        }
-        else
-        {
-            outOfRangeTimer = 0f;
+            case State.Dazed:
+                DesiredVelocity = Vector2.zero;
+                AnimSpeedParam = 0f;
+                if (timer <= 0f) { AnimBool("Dazed", false); EndRecover(); }
+                break;
         }
     }
 
-    private void LoseAggro()
+    private void StartPrep()
     {
-        SetEngaged(false);
-        outOfRangeTimer = 0f;
-
-        // Sprowokowany Neutral/Peaceful sie uspokaja (mozna go znow sprowokowac).
-        // Z natury agresywny zostaje agresywny - zaatakuje, gdy gracz wroci w aggroRange.
-        creature.disposition = originalDisposition;
-
-        // Przerywamy ewentualna szarze/ladowanie i wracamy do spacerowania
-        SetIdle();
+        state = State.Prep;
+        timer = prepTime;
+        DesiredVelocity = Vector2.zero;
+        Tint(telegraphColor, prepTime);
+        AnimTrigger("Prep");
+        Play(telegraphSounds);
     }
 
-    private void SetEngaged(bool engaged)
+    private void StartCharge()
     {
-        if (isEngaged == engaged) return;
-        isEngaged = engaged;
-
-        if (engaged) CombatTracker.Register(this);
-        else CombatTracker.Unregister(this);
+        Vector2 aim = PredictPlayer(aimLead);
+        Vector2 dir = aim - Pos;
+        if (dir.sqrMagnitude < 0.01f) dir = Facing;
+        chargeDir = dir.normalized;
+        chargeLeft = dir.magnitude + overshoot;
+        hitThisCharge = false;
+        state = State.Charge;
+        timer = 2.5f;   // zabezpieczenie, gdyby w cos utknal
+        ClearTint();
     }
 
-    // Siatka bezpieczenstwa: zniszczony/wylaczony dzik (zmiana sceny, SpawnZone,
-    // smierc) nie moze zostac na zawsze zarejestrowany w CombatTracker.
-    void OnDisable()
+    private void StartRecover(float time)
     {
-        CombatTracker.Unregister(this);
-        isEngaged = false;
+        state = State.Recover;
+        timer = time;
+        DesiredVelocity = Vector2.zero;
+        if (!hitThisCharge) AnimTrigger("Attack");
     }
 
-    void OnDestroy()
+    private void StartDazed()
     {
-        CombatTracker.Unregister(this);
+        state = State.Dazed;
+        timer = dazeTime;
+        DesiredVelocity = Vector2.zero;
+        Tint(dazedColor, dazeTime, false);
+        AnimBool("Dazed", true);
     }
 
-    void SetIdle()
+    private void EndRecover()
     {
-        currentState = State.Idle;
-        moveDirection = Vector2.zero;
-        stateTimer = Random.Range(minIdleTime, maxIdleTime);
+        state = State.Approach;
+        cooldown = Random.Range(chargeCooldown.x, chargeCooldown.y);
     }
 
-    void SetWander()
-    {
-        currentState = State.Wander;
-        moveDirection = new Vector2(Random.Range(-1f, 1f), Random.Range(-1f, 1f)).normalized;
-        UpdateFacingDirection(moveDirection);
-        stateTimer = Random.Range(minWanderTime, maxWanderTime);
-    }
-
-    void StartPrepCharge()
-    {
-        currentState = State.PrepCharge;
-        moveDirection = Vector2.zero; // Zatrzymuje sie w miejscu
-        stateTimer = prepTime; // laduje sie 0.5s
-    }
-
-    void StartCharge()
-    {
-        currentState = State.Charging;
-        chargeTarget = player.position; // Zapisuje OSTATNIA pozycje gracza!
-        UpdateFacingDirection(chargeTarget - (Vector2)transform.position);
-        stateTimer = 2f; // Zabezpieczenie: przerywa szarze po 2 sek., jesli w cos utknie
-    }
-
-    void UpdateFacingDirection(Vector2 dir)
-    {
-        if (dir.magnitude > 0.1f)
-        {
-            lastFacingDirection = dir.normalized;
-        }
-    }
-
-    void UpdateAnimator()
-    {
-        if (anim != null)
-        {
-            // Przekazujemy kierunek
-            anim.SetFloat("MoveX", lastFacingDirection.x);
-            anim.SetFloat("MoveY", lastFacingDirection.y);
-
-            // Przekazujemy stan (0 = stoi, 1 = idzie, 2 = biegnie/szarzuje)
-            float speedParam = 0f;
-            if (currentState == State.Wander) speedParam = 1f;
-            if (currentState == State.Charging) speedParam = 2f;
-
-            anim.SetFloat("Speed", speedParam);
-        }
-    }
-
-    // Zadawanie obrazen przy fizycznym zderzeniu!
-    // 1. Zadziala, jesli dzik dobiegnie do Ciebie z dystansu
+    // Stary dzik zadawal obrazenia przy zderzeniu - zostawiamy to jako zapas
+    // (np. gdy gracz sam wbiegnie w szarzujacego dzika).
     private void OnCollisionEnter2D(Collision2D collision)
     {
-        HitPlayer(collision);
-    }
-
-    // 2. Zadziala, jesli wpadniesz na dzika podczas jego szarzy, LUB jesli juz sie stykaliscie
-    private void OnCollisionStay2D(Collision2D collision)
-    {
-        HitPlayer(collision);
-    }
-
-    // Pomocnicza funkcja z logika uderzenia, zeby nie pisac kodu dwa razy
-    private void HitPlayer(Collision2D collision)
-    {
-        if (currentState == State.Charging && collision.gameObject.CompareTag("Player"))
+        if (state != State.Charge || hitThisCharge) return;
+        if (!collision.gameObject.CompareTag("Player")) return;
+        if (TryHitPlayer(Scaled(attackDamage), 999f, Pos))
         {
-            // Kierunek od Dzika do Gracza
-            Vector2 hitDir = (collision.transform.position - transform.position).normalized;
-
-            // Dziki nie uderzaja krytycznie, wiec isCrit = false
-            PlayerStats.instance.TakeDamage(attackDamage, false, hitDir);
-
-            // NOWE: szarza moze dodatkowo nalozyc status na gracza - bazowo 0%,
-            // podnies na tym prefabie (Creature.onHitStatus), zeby zrobic np.
-            // "specjalnego" dzika, ktory czasem oglusza przy trafieniu.
-            creature.onHitStatus.TryProc(PlayerStats.instance.GetComponent<StatusEffectController>());
-
-            if (anim != null) anim.SetTrigger("Attack");
-            SetIdle();
-            stateTimer = 1.5f;
+            hitThisCharge = true;
+            AnimTrigger("Attack");
+            Play(attackSounds);
         }
     }
 
-    void OnDrawGizmosSelected()
+    protected override void OnDrawGizmosSelected()
     {
-        Gizmos.color = new Color(1f, 0.3f, 0.3f);   // czerwony - zauwaza gracza (tylko z natury agresywne)
-        Gizmos.DrawWireSphere(transform.position, aggroRange);
-        Gizmos.color = new Color(1f, 0.8f, 0.3f);   // zolty - za tym dystansem zaczyna odpuszczac
-        Gizmos.DrawWireSphere(transform.position, deaggroRange);
+        base.OnDrawGizmosSelected();
+        Gizmos.color = new Color(1f, 0.5f, 0f);
+        Gizmos.DrawWireSphere(transform.position, chargeRange);
     }
 }

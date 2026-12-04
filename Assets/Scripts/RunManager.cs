@@ -61,6 +61,18 @@ public class RunManager : MonoBehaviour
     public LootTable itemRewardTable;
     [Tooltip("Opcjonalny. Uzywany tylko dla przedmiotow bez wlasnego Item Prefab (pole w ItemData).")]
     public GameObject pickupPrefab;
+
+    [Header("Lup rosnie z glebokoscia")]
+    [Tooltip("Premia do rzadkosci za kazda komnate biegu. 0.1 po 10 komnatach: Rzadkie x2, Epickie x4, Legendarne x8.")]
+    public float rarityBoostPerRoom = 0.08f;
+    [Tooltip("Dodatkowa premia za kazde okrazenie lasu.")]
+    public float rarityBoostPerLoop = 0.6f;
+    [Tooltip("Ekstra premia dla nagrody za minibossa i bossa (dostaja tez o stopien rzadszy limit).")]
+    public float bossRarityBonus = 0.8f;
+    [Tooltip("Od ktorej komnaty moga wypadac Epickie (wczesniej najwyzej Rzadkie).")]
+    public int epicFromRoom = 4;
+    [Tooltip("Od ktorej komnaty moga wypadac Legendarne. Na kolejnych okrazeniach zawsze.")]
+    public int legendaryFromRoom = 9;
     [Header("Okruchy esencji (waluta stala)")]
     [Tooltip("Ktora to kraina: 1 = las, 2 = druga kraina... Za kazda oczyszczona komnate " +
              "gracz dostaje (Biome Level x Essence Per Room) okruchow.")]
@@ -83,6 +95,9 @@ public class RunManager : MonoBehaviour
     public float fadeInTime = 0.3f;
 
     public int Loop { get; private set; }
+    public int RouteIndex { get { return routeIndex; } }        // 0 = pierwsza komnata trasy
+    public int RouteLength { get { return route != null ? route.Count : 0; } }
+    public RoomType CurrentRoomType { get; private set; }
     public int RoomsEntered { get; private set; }
     public Room CurrentRoom { get; private set; }
 
@@ -167,6 +182,7 @@ public class RunManager : MonoBehaviour
         }
 
         lastPrefab = prefab;
+        CurrentRoomType = type;
         CurrentRoom = Instantiate(prefab, Vector3.zero, Quaternion.identity, transform);
         CurrentRoom.onCleared += OnRoomCleared;
         RoomsEntered++;
@@ -197,6 +213,30 @@ public class RunManager : MonoBehaviour
         return pick;
     }
 
+    // Premia do rzadkosci lupu na obecnej glebokosci (uzywa jej LootTable.Roll i handlarz)
+    public float RarityBoost()
+    {
+        return rarityBoostPerRoom * Mathf.Max(0, RoomsEntered - 1) + rarityBoostPerLoop * Loop;
+    }
+
+    // Najrzadszy przedmiot, jaki moze teraz wypasc
+    public ItemRarity MaxRarity()
+    {
+        if (Loop > 0 || RoomsEntered >= legendaryFromRoom) return ItemRarity.Legendary;
+        if (RoomsEntered >= epicFromRoom) return ItemRarity.Epic;
+        return ItemRarity.Rare;
+    }
+
+    // Pomoc przy strojeniu tempa: po nagrodzie wypisuje w konsoli stan postaci
+    private IEnumerator LogPaceLater()
+    {
+        yield return new WaitForSeconds(1.2f);
+        PlayerStats p = PlayerStats.instance;
+        if (p == null) yield break;
+        float minutes = RunTracker.instance != null ? RunTracker.instance.RunSeconds / 60f : 0f;
+        Debug.Log($"[Tempo] Komnata {routeIndex + 1}/{RouteLength} (okr. {Loop + 1}), {minutes:0.0} min: poziom {p.level}, EXP {p.currentExp}/{p.expToNextLevel}, trudnosc x{Difficulty():0.00}");
+    }
+
     public float Difficulty()
     {
         return 1f + difficultyPerRoom * Mathf.Max(0, RoomsEntered - 1) + difficultyPerLoop * Loop;
@@ -208,6 +248,8 @@ public class RunManager : MonoBehaviour
     private void OnRoomCleared(Room room)
     {
         if (RunTracker.instance != null) RunTracker.instance.roomsCleared++;
+        if (room.roomType == RoomType.MiniBoss || room.roomType == RoomType.Boss)
+            MetaProgress.CountBossKill(room.roomType == RoomType.MiniBoss);
 
         // Okruchy esencji za kazda komnate z walka (handlarz sie nie liczy)
         if (room.roomType != RoomType.Shop)
@@ -220,6 +262,7 @@ public class RunManager : MonoBehaviour
 
         GiveReward(room);
         OpenExits(room);
+        StartCoroutine(LogPaceLater());
     }
 
     private void GiveReward(Room room)
@@ -233,7 +276,7 @@ public class RunManager : MonoBehaviour
 
             case RoomType.MiniBoss:
             case RoomType.Boss:
-                GiveItem(at);
+                GiveItem(at, true);
                 return;
         }
 
@@ -241,7 +284,7 @@ public class RunManager : MonoBehaviour
         {
             case RewardType.Exp: GiveExp(); break;
             case RewardType.Gold: GiveGold(); break;
-            case RewardType.Item: GiveItem(at); break;
+            case RewardType.Item: GiveItem(at, false); break;
         }
     }
 
@@ -260,11 +303,14 @@ public class RunManager : MonoBehaviour
         PlayerNotice.Show($"+{amount} z\u0142ota");
     }
 
-    private void GiveItem(Vector3 at)
+    private void GiveItem(Vector3 at, bool bossReward)
     {
         if (itemRewardTable == null) { GiveGold(); return; }
 
-        List<LootResult> loot = itemRewardTable.Roll();
+        // Boss: wieksza premia i limit rzadkosci o stopien wyzej
+        ItemRarity max = MaxRarity();
+        if (bossReward && max < ItemRarity.Legendary) max = max + 1;
+        List<LootResult> loot = itemRewardTable.Roll(RarityBoost() + (bossReward ? bossRarityBonus : 0f), max);
         if (loot == null || loot.Count == 0) { GiveGold(); return; }
 
         int spawned = 0;

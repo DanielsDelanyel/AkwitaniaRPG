@@ -256,6 +256,7 @@ public class EnemyMeleeAttack : MonoBehaviour
 
         Vector2 hitDir = ((Vector2)collision.transform.position - (Vector2)transform.position).normalized;
         ps.TakeDamage(damage, false, hitDir);
+        RunTracker.NoteAttacker(GetComponentInParent<Creature>());
 
         // NOWE: zwykle ciecie przeciwnika moze dodatkowo nalozyc status na gracza -
         // bazowo 0%, podnies na TEJ konkretnej broni (ItemData.onHitStatus), zeby

@@ -150,8 +150,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RunManager
   combatRooms:
   - {fileID: 5490651805977881968, guid: b4f9537dd050c784a9e56891dbca5838, type: 3}
-  - {fileID: 5490651805977881968, guid: b4f9537dd050c784a9e56891dbca5838, type: 3}
-  - {fileID: 5490651805977881968, guid: b4f9537dd050c784a9e56891dbca5838, type: 3}
+  - {fileID: 5490651805977881968, guid: cc55d12d4ac4c614fb8e957b2d1d3db5, type: 3}
+  - {fileID: 5490651805977881968, guid: 7d96b945c72bc584d9cdf57762f20134, type: 3}
   shopRooms:
   - {fileID: 5490651805977881968, guid: 7e84d140e64558b4abdccf7c3de523e9, type: 3}
   miniBossRooms:
@@ -170,6 +170,8 @@ MonoBehaviour:
   goldRewardPerRoom: 15
   itemRewardTable: {fileID: 11400000, guid: a196b407cb5b94c4a822150ed3d099e0, type: 2}
   pickupPrefab: {fileID: 0}
+  biomeLevel: 1
+  essencePerRoom: 1
   miniBossCurrency: 1
   bossCurrency: 3
   iconExp: {fileID: 1505423115910779582, guid: e4cd672bfcbbad84babe14e0b4d65058, type: 3}

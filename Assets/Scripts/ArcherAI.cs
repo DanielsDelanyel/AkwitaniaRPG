@@ -397,6 +397,7 @@ public class ArcherAI : MonoBehaviour
         // Obrazenia nadaje STRZELEC - dzieki temu jeden prefab strzaly
         // obsluzy i slabego rekruta, i mistrza lucznictwa.
         projectile.Setup(direction, CalculateArrowDamage(), arrowSpeed);
+        projectile.owner = GetComponent<Creature>();   // do podsumowania biegu: kto zabil
 
         // NOWE: strzal moze dodatkowo nalozyc status - bazowo 0%, podnies
         // na luku tego lucznika (ItemData.onHitStatus), zeby zrobic np.

@@ -19,6 +19,9 @@ public class EnemyProjectile : MonoBehaviour
     [Tooltip("Uzywane TYLKO, gdy strzelec nie poda wlasnych obrazen przez Setup().")]
     public int damage = 5;
 
+    // Kto wystrzelil (ustawia strzelec) - do podsumowania biegu
+    [HideInInspector] public Creature owner;
+
     [Tooltip("Odrzut gracza po trafieniu. 0 = brak.")]
     public float knockbackForce = 0f;
 
@@ -125,6 +128,7 @@ public class EnemyProjectile : MonoBehaviour
         }
 
         ps.TakeDamage(damage, false, flyDirection);
+        RunTracker.NoteAttacker(owner);
 
         // NOWE: strzala przeciwnika moze dodatkowo nalozyc status - bazowo 0%,
         // podnies na luku strzelca (ItemData.onHitStatus).
